@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bánh quy tặng bạn</title>
+<meta name="claude:search" content="An interactive cookie decorating toy in Vietnamese. Pick a dough and a cutter shape, drag a palette knife to spread frosting that keeps its knife ridges, pipe lines, shake sprinkles and drop toppings, then pack up to four cookies in a tin as a gift link. The recipient lifts the lid, bites the cookies, opens a folded card and reads the recipe. Bright blue tablecloth, butter yellow and cherry red, like a make-a-gift food toy or cookie maker game.">
+<meta name="description" content="Phết kem, rắc cốm, thả topping lên bánh quy rồi đóng hộp gửi tặng bằng một đường link. Người nhận mở nắp hộp, cắn từng miếng, đọc thiệp và xem công thức.">
+<meta property="og:title" content="Bánh quy tặng bạn">
+<meta property="og:description" content="Ai đó vừa phết kem cho bạn một hộp bánh quy. Mở nắp hộp, đọc thiệp và cắn thử một miếng.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2b62b8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d99e54'/%3E%3Cpath d='M16 5c7 0 11 5 10.600 11S22 27 15.500 26.500 5 22 5.500 15.500 9 5 16 5z' fill='%23f5a3b7'/%3E%3Cg stroke-width='2.200' stroke-linecap='round'%3E%3Cpath d='M11 12l2 1.500' stroke='%23fff'/%3E%3Cpath d='M19 10l1.500 2' stroke='%23c9202f'/%3E%3Cpath d='M21 18l-2 1.500' stroke='%232b62b8'/%3E%3Cpath d='M12 20l2.300-.5' stroke='%23ffe08a'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Be+Vietnam+Pro:wght@400;500;600&family=Patrick+Hand&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121a2a);--ink:light-dark(#17274a,#eaf0fc);--mute:light-dark(#5a6786,#a5b4d2);--line:light-dark(#e6e2d6,#2a3854);
+--stage:light-dark(#2b62b8,#17345f);--sink:#ffffff;--butter:#ffe08a;
+--acc:light-dark(#cf2540,#ff8794);--onacc:light-dark(#ffffff,#33060d);--tile:light-dark(#fffaec,#1b2740);--sel:light-dark(#ffedb4,#2f4470);
+--table:light-dark(#ffdf92,#1a3157);--tink:light-dark(#17274a,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.stage :focus-visible{outline-color:var(--butter)}
+h1,h2,h3{font-family:"Paytone One","Be Vietnam Pro",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.hand{font-family:"Patrick Hand","Be Vietnam Pro",cursive}
+
+/* khăn trải bàn */
+.stage{background-color:var(--stage);background-image:linear-gradient(90deg,rgba(255,255,255,.075) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.075) 50%,transparent 50%);background-size:64px 64px;color:var(--sink)}
+#gift{background-color:var(--table);background-image:linear-gradient(90deg,rgba(255,255,255,.2) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.2) 50%,transparent 50%);background-size:72px 72px;color:var(--tink)}
+:root[data-theme=dark] #gift{background-image:linear-gradient(90deg,rgba(255,255,255,.04) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.04) 50%,transparent 50%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #gift{background-image:linear-gradient(90deg,rgba(255,255,255,.04) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.04) 50%,transparent 50%)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:9px;font:400 18px/1 "Paytone One","Be Vietnam Pro",sans-serif}
+.brand svg{width:32px;height:32px;flex:none}
+.brand>span{display:flex;flex-direction:column;gap:4px}
+.brand small{font:500 13px/1.1 "Be Vietnam Pro",sans-serif;opacity:.8}
+.snd{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);display:grid;place-items:center}
+#gift .snd{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.snd svg{width:20px;height:20px}
+.art{flex:1 1 auto;min-height:0;width:100%;padding:0 58px 0 78px;display:flex}
+.fit{flex:1;container-type:size;display:grid;place-items:center}
+.board{position:relative;width:min(100cqw,97cqh);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.board.using{cursor:none}
+.board.drag{cursor:grabbing}
+.pan{position:absolute;inset:0;border-radius:6%;background:linear-gradient(135deg,#eef1f5,#a9b2bf 55%,#c7ced8);box-shadow:0 18px 34px rgba(5,18,50,.38),inset 0 0 0 1px rgba(255,255,255,.6)}
+.pan::before{content:"";position:absolute;inset:2.600%;border-radius:4.500%;background:#8e98a7;box-shadow:inset 0 5px 12px rgba(10,20,40,.45)}
+.pan::after{content:"";position:absolute;inset:4.500% 5% 4.200% 4.600%;border-radius:1.500%;transform:rotate(-.7deg);background:linear-gradient(115deg,rgba(255,255,255,.7),transparent 30%,rgba(120,90,50,.09) 46%,transparent 60%),linear-gradient(20deg,transparent 60%,rgba(120,90,50,.08) 72%,transparent 84%),#f6ecd8;box-shadow:0 2px 6px rgba(20,20,30,.35)}
+.board canvas,.board svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.board canvas{inset:3%;width:94%;height:94%}
+#tool{overflow:visible;inset:3%;width:94%;height:94%}
+#toolG{transition:none}
+#toolG.rest{transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
+.tray{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:grid;gap:8px;z-index:2}
+.th{position:relative;width:54px;height:54px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);padding:2px;display:grid;place-items:center}
+.th canvas{width:100%;height:100%;display:block}
+.th[aria-current=true]{border-color:var(--butter);background:rgba(255,224,138,.28);box-shadow:0 0 0 2px var(--butter)}
+.th.plus{border-style:dashed;font-size:26px;line-height:1;color:#fff}
+.cap{text-wrap:balance;margin:10px 0 0;padding:0 20px;text-align:center;font-size:21px;line-height:1.3;max-width:720px;min-height:1.3em}
+.hlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;padding:2px 12px 14px}
+.hlinks button{background:none;border:0;font:20px/1.2 "Patrick Hand",cursive;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.500px;padding:10px 8px;min-height:44px}
+.hlinks button:hover{text-decoration-thickness:3px}
+
+/* bố cục trang làm bánh */
+#maker{display:grid;grid-template-columns:minmax(0,1.300fr) minmax(330px,460px);min-height:100vh}
+#maker .stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.panel{display:flex;flex-direction:column;background:var(--bg)}
+.ph{padding:26px 22px 8px}
+.ph h1{font-size:36px}
+.ph p{margin:10px 0 0;color:var(--mute);max-width:60ch}
+.step{padding:20px 22px 24px;border-top:1px solid var(--line)}
+.step h2{display:flex;align-items:center;gap:10px;font-size:21px}
+.step h2 b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--stage);color:#fff;font:600 15px/1 "Be Vietnam Pro",sans-serif;flex:none}
+.sum{margin-left:auto;font:500 14px "Be Vietnam Pro",sans-serif;color:var(--mute);text-align:right}
+.step h3{font:600 14px/1.3 "Be Vietnam Pro",sans-serif;color:var(--mute);margin:18px 0 8px}
+.hint{margin:8px 0 0;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.500px solid var(--line);background:var(--bg);font-size:14.500px;font-weight:500}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tw{position:relative;display:grid}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px 10px;border-radius:14px;border:1.500px solid var(--line);background:var(--tile);text-align:center;min-height:96px}
+.tile:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.tile:active{transform:scale(.97)}
+.tile[aria-pressed=true]{border-color:var(--acc);background:var(--sel);box-shadow:inset 0 0 0 1px var(--acc)}
+.tile b{font-weight:600;font-size:14.500px;line-height:1.250;margin-top:auto;padding-top:5px}
+.tile small{font-size:13px;color:var(--mute);line-height:1.300}
+.tile canvas,.tile svg{display:block;width:58px;height:58px}
+.tile canvas.sm{width:92px;height:40px}
+.tile canvas.tp{width:50px;height:50px}
+.num{position:absolute;top:6px;right:6px;min-width:24px;height:24px;border-radius:12px;padding:0 6px;background:var(--acc);color:var(--onacc);font:600 13px/24px "Be Vietnam Pro",sans-serif;text-align:center;pointer-events:none}
+.mn{position:absolute;top:0;left:0;width:38px;height:38px;border:0;background:none;padding:6px}
+.mn i{display:block;width:26px;height:26px;border-radius:50%;border:1.500px solid var(--line);background:var(--bg);font:600 17px/22px "Be Vietnam Pro",sans-serif;font-style:normal}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--acc);color:var(--onacc);font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.500px var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--tile);border:1.500px solid var(--line)}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--stage);color:#fff}
+.swrow{display:flex;flex-wrap:wrap;gap:6px}
+.swb{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:none;padding:4px}
+.swb i{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 -5px 8px rgba(0,0,0,.08)}
+.swb[aria-pressed=true]{border-color:var(--acc)}
+.swrow.off{opacity:.35}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px;align-items:end}
+label{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--mute)}
+input,textarea{font:16px/1.4 "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--tile);border:1.500px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+textarea{resize:vertical;min-height:86px;font-family:"Patrick Hand",cursive;font-size:19px}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.cnt{justify-self:end;font-size:13px}
+.foot{position:sticky;bottom:0;margin-top:auto;display:flex;align-items:center;gap:12px;padding:12px 22px;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+.foot span{flex:1;font-size:14px;color:var(--mute);line-height:1.350}
+.go{min-height:50px;padding:10px 20px;border-radius:14px;border:0;background:var(--acc);color:var(--onacc);font-weight:600;font-size:16px;white-space:nowrap}
+
+/* hộp quà */
+#gift{min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.gart{flex:1;width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(96px,170px) auto minmax(96px,170px);gap:clamp(12px,3vw,40px);align-items:center;justify-content:center;padding:6px 18px}
+.tin{position:relative;width:min(64vh,56vw,600px);aspect-ratio:1}
+.tin>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ck{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:0;background:none;padding:0;border-radius:50%}
+.ck canvas{width:100%;height:100%;display:block}
+.ck.nom{animation:nom .3s ease-out}
+@keyframes nom{40%{transform:translate(-50%,-50%) scale(1.040) rotate(2deg)}}
+.lid{position:absolute;inset:-1.500%;border:0;background:none;padding:0;border-radius:50%;transition:transform .9s cubic-bezier(.4,.05,.3,1),opacity .5s .35s;filter:drop-shadow(0 16px 18px rgba(20,20,50,.35))}
+.lid svg{width:100%;height:100%;display:block}
+.tin.open .lid{transform:translate(58%,-92%) rotate(48deg) scale(1.080);opacity:0;pointer-events:none;visibility:hidden;transition:transform .9s cubic-bezier(.4,.05,.3,1),opacity .5s .35s,visibility 0s .9s}
+.tcard{align-self:end;margin-bottom:9%;aspect-ratio:3/4;width:100%;max-width:150px;border:0;border-radius:3px 10px 10px 3px;background:var(--cv,#cf2540);color:#fff;transform:rotate(-8deg);box-shadow:5px 6px 0 -1px #fbf5ec,0 14px 22px rgba(20,20,50,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;font:19px/1.150 "Patrick Hand",cursive}
+.tcard span{background:#fbf5ec;color:#5b2330;border-radius:8px;padding:4px 9px;max-width:100%;overflow-wrap:anywhere;transform:rotate(-2deg)}
+.tcard:hover,.mug:hover{filter:brightness(1.050)}
+.mug{border:0;background:none;padding:0;align-self:start;margin-top:10%}
+.mug svg{width:100%;height:auto;display:block;overflow:visible}
+#gift .cap{margin-top:6px}
+.again{margin:2px 0 26px;min-height:46px;padding:10px 20px;border-radius:999px;border:0;background:var(--tink);color:var(--table);font-weight:600}
+.made{width:min(660px,calc(100% - 24px));margin:12px 0 0;background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgba(10,20,60,.3);z-index:5}
+.made p{margin:0;font-size:15px}
+.made .row{margin-top:10px}
+.toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-20px);background:#17274a;color:#fff;padding:10px 18px;border-radius:999px;font:19px/1.3 "Patrick Hand",cursive;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* thiệp và công thức */
+dialog{border:0;padding:0;max-width:none}
+dialog::backdrop{background:rgba(12,24,56,.76);backdrop-filter:blur(3px)}
+.card{background:transparent;width:min(720px,96vw);overflow:visible}
+.bkw{--w:min(290px,42vw);padding:16px 0 4px;animation:pop .5s cubic-bezier(.2,1.2,.4,1);transition:padding .9s cubic-bezier(.3,.8,.3,1)}
+@keyframes pop{from{transform:scale(.8) rotate(-5deg);opacity:0}}
+.book{position:relative;width:var(--w);aspect-ratio:3/4;margin:0 auto;perspective:1600px;transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+.bkw.open .book{transform:translateX(50%)}
+.pg,.front,.back{position:absolute;inset:0;border-radius:3px 12px 12px 3px;box-shadow:0 22px 46px rgba(10,16,40,.4)}
+.pg,.back{background:#fbf5ec;background-image:repeating-linear-gradient(0deg,rgba(150,110,80,.04) 0 2px,transparent 2px 5px),radial-gradient(circle at 80% 10%,#fff 0,transparent 60%);color:#2c2440}
+.pg{display:flex;flex-direction:column;padding:calc(var(--w)*.1)}
+.pg p{margin:0;font-family:"Patrick Hand",cursive}
+.pg .to{font-size:calc(var(--w)*.075);color:#5f5570}
+.pg .note{flex:1;font-size:calc(var(--w)*.085);line-height:1.25;margin:.5em 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pg .from{font-size:calc(var(--w)*.075);text-align:right;color:#5f5570}
+.cover{position:absolute;inset:0;z-index:2;padding:0;border:0;background:none;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+.bkw.open .cover{transform:rotateY(-180deg)}
+.front,.back{display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{gap:calc(var(--w)*.05);background-color:var(--cv,#cf2540);background-image:linear-gradient(90deg,rgba(255,255,255,.1) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.1) 50%,transparent 50%);background-size:26px 26px;color:#fff;border-left:5px solid rgba(0,0,0,.2)}
+.front svg{width:38%;height:auto}
+.front .lb{max-width:84%;padding:.35em .8em;border-radius:10px;background:#fbf5ec;color:#2c2440;font:calc(var(--w)*.095)/1.15 "Patrick Hand",cursive;transform:rotate(-3deg);box-shadow:0 4px 10px rgba(0,0,0,.2);overflow-wrap:anywhere}
+.front .tp{font:calc(var(--w)*.065)/1.2 "Patrick Hand",cursive;opacity:.95}
+.back{transform:rotateY(180deg);border-radius:12px 3px 3px 12px;padding:8%;gap:4px}
+.back canvas{width:88%;height:auto;display:block}
+.back .bt{font:calc(var(--w)*.07)/1.2 "Patrick Hand",cursive;color:#5f5570;text-align:center}
+.card .hlinks{padding-top:10px}
+.card .hlinks button{color:#fff}
+.sheet{width:min(860px,94vw);max-height:90vh;border-radius:20px;background:var(--bg);color:var(--ink);overflow:auto}
+.sheet header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.sheet h2{font-size:25px}
+#rBody{padding:4px 22px 26px}
+.rhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:16px 0 4px}
+.rhead figure{margin:0;width:104px;text-align:center;font-size:13px;line-height:1.300;color:var(--mute)}
+.rhead canvas{width:100%;height:auto;display:block}
+.rmeta{margin:0 0 6px;font-size:15px;color:var(--mute)}
+.rsec{border-top:1px solid var(--line);padding:18px 0 6px}
+.rsec h3{font-size:20px}
+.rm{margin:4px 0 10px;color:var(--mute);font-size:14.500px}
+.cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.300fr);gap:22px}
+ul.ing{list-style:none;margin:0;padding:0}
+ul.ing li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+ol.stp{margin:0;padding-left:22px}
+ol.stp li{margin:0 0 8px;font-size:15px}
+ol.stp li::marker{color:var(--acc);font-weight:700}
+.fine{margin:18px 0 0;font-size:13.500px;color:var(--mute)}
+
+@media(max-width:860px){
+ #maker{grid-template-columns:minmax(0,1fr)}
+ #maker .stage{height:56vh;min-height:390px;z-index:4;box-shadow:0 6px 18px rgba(10,20,60,.25)}
+ #maker .stage .top{padding:7px 12px}
+ .art{padding:0 30px 0 62px}
+ .tray{left:8px;gap:6px}.th{width:46px;height:46px;border-radius:12px}
+ #maker .cap{font-size:17px;margin-top:6px}
+ #maker .hlinks{padding-bottom:4px}#maker .hlinks button{font-size:18px;padding:8px}
+ .ph h1{font-size:30px}
+}
+@media(max-width:640px){
+ .gart{grid-template-columns:1fr 1fr;grid-template-areas:"t t" "c m";align-content:center;gap:14px 26px;padding:12px 16px 6px}
+ .tin{grid-area:t;width:min(92vw,56vh);justify-self:center}
+ .tcard{grid-area:c;width:104px;aspect-ratio:4/3;justify-self:end;align-self:center;margin:0;font-size:17px;gap:4px;border-radius:8px}
+ .tcard svg{width:26px}
+ .mug{grid-area:m;width:112px;margin:0;align-self:center}
+ .bkw{--w:min(340px,86vw)}.book{aspect-ratio:4/3}
+ .bkw.open{padding-top:calc(var(--w)*.75 + 16px)}.bkw.open .book{transform:none}
+ .cover{transform-origin:center top}.bkw.open .cover{transform:rotateX(180deg)}
+ .pg,.front{border-radius:3px 3px 12px 12px}.front{border-left:0;border-top:5px solid rgba(0,0,0,.2)}
+ .back{transform:rotateX(180deg);border-radius:12px 12px 3px 3px;flex-direction:row;padding:5%}.back canvas{width:56%}.back .bt{flex:1}
+ .pg .note{font-size:calc(var(--w)*.066)}.pg .to,.pg .from{font-size:calc(var(--w)*.058)}.pg{padding:calc(var(--w)*.07)}.front svg{width:22%}
+ .cols{grid-template-columns:minmax(0,1fr)}.cap{font-size:19px}.hlinks button{font-size:18px}.foot{padding:10px 14px}.go{padding:10px 14px}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .step,.ph{padding-left:16px;padding-right:16px}
+ .sheet header{padding:12px 14px}.sheet h2{font-size:20px}#rBody{padding:4px 16px 22px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="maker">
+  <section class="stage" aria-label="Khay bánh đang làm">
+    <div class="top">
+      <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#d99e54"/><path d="M16 5c7 0 11 5 10.600 11S22 27 15.500 26.500 5 22 5.500 15.500 9 5 16 5z" fill="#f5a3b7"/><g stroke-width="2.200" stroke-linecap="round"><path d="M11 12l2 1.500" stroke="#fff"/><path d="M19 10l1.500 2" stroke="#c9202f"/><path d="M21 18l-2 1.500" stroke="#2b62b8"/><path d="M12 20l2.300-.5" stroke="#ffe08a"/></g></svg><span>Bánh quy tặng bạn<small>made by Nbaor</small></span></span>
+      <button class="snd" data-a="sound" type="button"></button>
+    </div>
+    <div class="art"><div class="fit"><div class="board" id="board" role="img" aria-label="Chiếc bánh quy đang làm">
+      <div class="pan"></div><canvas id="cA"></canvas><canvas id="cB"></canvas><canvas id="cF"></canvas><svg id="tool" viewBox="0 0 100 100" aria-hidden="true"><defs id="tdefs"></defs><g id="toolG"></g></svg>
+    </div></div></div>
+    <div class="tray" id="tray" role="group" aria-label="Các chiếc bánh trong hộp"></div>
+    <p class="hand cap" id="cap" aria-live="polite"></p>
+    <nav class="hlinks" id="mlinks"></nav>
+  </section>
+
+  <aside class="panel">
+    <header class="ph">
+      <h1>Làm một hộp bánh quy</h1>
+      <p>Chọn bánh, kéo dao để phết kem, rắc cốm và thả topping. Làm được bốn chiếc trong một hộp, rồi đóng nắp gửi tặng bằng đường link.</p>
+    </header>
+
+    <section class="step">
+      <h2><b>1</b>Bánh<span class="sum" id="sum1"></span></h2>
+      <h3>Bắt đầu từ một mẫu</h3>
+      <div class="chips" id="presets"></div>
+      <h3>Loại bột</h3>
+      <div class="tiles" id="doT"></div>
+      <h3>Khuôn cắt</h3>
+      <div class="tiles" id="shT"></div>
+    </section>
+
+    <section class="step">
+      <h2><b>2</b>Phết kem<span class="sum" id="sum2"></span></h2>
+      <div class="seg" role="group" aria-label="Dụng cụ"><button type="button" data-a="tool" data-v="knife" aria-pressed="false">Dao phết</button><button type="button" data-a="tool" data-v="pipe" aria-pressed="false">Túi bắt kem</button></div>
+      <p class="hint" id="toolHint"></p>
+      <h3>Loại kem trên dao</h3>
+      <div class="tiles" id="icT"></div>
+      <h3>Màu kem</h3>
+      <div class="swrow" id="coT"></div>
+      <div class="row"><button type="button" class="btn" data-a="auto">Phết giúp mình</button><button type="button" class="btn ghost" data-a="wipe">Gạt sạch kem</button><button type="button" class="btn ghost" data-a="undo" id="undoB">Hoàn tác</button></div>
+    </section>
+
+    <section class="step">
+      <h2><b>3</b>Topping<span class="sum" id="sum3"></span></h2>
+      <h3>Rắc: cầm lọ rồi kéo trên bánh, cốm chỉ dính chỗ có kem</h3>
+      <div class="tiles" id="gnT"></div>
+      <h3>Đặt từng cái: chạm để thả, kéo trên bánh để dời chỗ</h3>
+      <div class="tiles" id="tpT"></div>
+    </section>
+
+    <section class="step">
+      <h2><b>4</b>Hộp và đồ uống<span class="sum" id="sum4"></span></h2>
+      <h3>Hộp thiếc</h3>
+      <div class="tiles" id="bxT"></div>
+      <h3>Uống kèm</h3>
+      <div class="tiles" id="drT"></div>
+    </section>
+
+    <section class="step">
+      <h2><b>5</b>Tặng ai<span class="sum" id="sum5"></span></h2>
+      <div class="f2" style="margin-top:14px">
+        <label for="toName">Gửi tới<input id="toName" maxlength="30" placeholder="Tên người nhận" autocomplete="off"></label>
+        <label for="fromName">Từ<input id="fromName" maxlength="30" placeholder="Tên của bạn" autocomplete="off"></label>
+      </div>
+      <label for="noteT" style="margin-top:12px">Lời nhắn viết trong thiệp<textarea id="noteT" maxlength="120" placeholder="Mệt thì ăn một chiếc, vui thì ăn hai chiếc…"></textarea><span class="cnt" id="noteC">0/120</span></label>
+      <div class="row"><button type="button" class="btn ghost" data-a="recipe">Xem công thức</button><button type="button" class="btn ghost" data-a="reset">Làm hộp mới</button></div>
+    </section>
+
+    <footer class="foot"><span id="info"></span><button type="button" class="go" data-a="make">Đóng hộp, tạo link</button></footer>
+  </aside>
+</div>
+
+<div id="gift" hidden>
+  <div class="made" id="made" hidden>
+    <p><b>Hộp bánh đã gói xong.</b> <span id="madeTxt"></span></p>
+    <div class="row"><button type="button" class="btn" data-a="copylink" id="copyLink">Chép link</button><button type="button" class="btn ghost" data-a="edit">Sửa tiếp</button><button type="button" class="btn ghost" data-a="close-made">Ẩn</button></div>
+  </div>
+  <div class="top">
+    <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#c98a42"/><path d="M16 5c7 0 11 5 10.600 11S22 27 15.500 26.500 5 22 5.500 15.500 9 5 16 5z" fill="#f5a3b7"/><g stroke-width="2.200" stroke-linecap="round"><path d="M11 12l2 1.500" stroke="#fff"/><path d="M19 10l1.500 2" stroke="#c9202f"/><path d="M21 18l-2 1.500" stroke="#2b62b8"/><path d="M12 20l2.300-.5" stroke="#ffe08a"/></g></svg><span>Bánh quy tặng bạn<small>made by Nbaor</small></span></span>
+    <button class="snd" data-a="sound" type="button"></button>
+  </div>
+  <div class="gart">
+    <button type="button" class="tcard" data-a="g-card" id="tcard"><svg viewBox="0 0 24 24" width="34" aria-hidden="true"><path d="M12 21C5 15 2 11.500 2 7.500 2 4 5 2.500 7.500 2.500c2 0 3.500 1 4.500 3 1-2 2.500-3 4.500-3C19 2.500 22 4 22 7.500c0 4-3 7.500-10 13.500z" fill="#ffe08a"/></svg><span id="tcName"></span></button>
+    <div class="tin" id="tin"></div>
+    <button type="button" class="mug" data-a="g-sip" id="mug" aria-label="Uống một ngụm"></button>
+  </div>
+  <p class="hand cap" id="gcap" aria-live="polite"></p>
+  <nav class="hlinks" id="glinks"></nav>
+  <button type="button" class="again" data-a="again">Làm một hộp bánh tặng lại</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="cardD" class="card" aria-label="Thiệp">
+  <div class="bkw" id="bkw">
+    <div class="book">
+      <div class="pg" id="cIn" aria-hidden="true"><p class="to" id="cTo"></p><p class="note" id="cNote"></p><p class="from" id="cFrom"></p></div>
+      <button type="button" class="cover" data-a="open-card" id="cCov" aria-label="Mở thiệp">
+        <span class="front"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#d99e54"/><path d="M16 5c7 0 11 5 10.600 11S22 27 15.500 26.500 5 22 5.500 15.500 9 5 16 5z" fill="#fff4e0"/><g stroke-width="2.200" stroke-linecap="round"><path d="M11 12l2 1.500" stroke="#f5a3b7"/><path d="M19 10l1.500 2" stroke="#c9202f"/><path d="M21 18l-2 1.500" stroke="#2b62b8"/><path d="M12 20l2.300-.5" stroke="#f0a030"/></g></svg><span class="lb" id="cCover"></span><span class="tp">chạm để mở thiệp</span></span>
+        <span class="back"><canvas id="cMini" width="300" height="300"></canvas><span class="bt" id="cLeft"></span></span>
+      </button>
+    </div>
+  </div>
+  <nav class="hlinks"><button type="button" data-a="open-card" id="cardBtn">mở thiệp</button><button type="button" data-a="close-card">cất thiệp</button></nav>
+</dialog>
+
+<dialog id="recD" class="sheet" aria-labelledby="rT">
+  <header><h2 id="rT">Công thức</h2><div class="row" style="margin:0"><button type="button" class="btn" data-a="copy-rec">Chép công thức</button><button type="button" class="btn ghost" data-a="close-rec">Đóng</button></div></header>
+  <div id="rBody"></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const cl=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const css=c=>`rgb(${c.map(Math.round).join(',')})`;
+const canvas=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* ================= DỮ LIỆU ================= */
+/* Bột bánh. c: màu bột, i: màu ruột bánh, sp: đốm [số lượng, bán kính nhỏ, bán kính lớn, màu, độ nổi, độ dẹt] */
+const CREAM=x=>[`Đánh bơ mềm với đường tới khi nhạt màu và bông nhẹ, cho trứng và vani vào đánh đều.`,`Rây chung các loại bột khô, trộn vào vừa thành khối thì dừng để bánh không bị chai.`,`Ép bột dẹt, bọc kín, để ngăn mát ${x.chill}.`,`Cán giữa hai tờ giấy nến, dày ${x.thick}. Cắt hình, đặt lên khay lót giấy rồi để ngăn đá 10–15 phút cho bánh giữ cạnh sắc.`,`Nướng ${x.bake}, tới khi mép vừa se. Để trên khay 5 phút rồi chuyển ra vỉ, nguội hẳn mới phết kem.`];
+const DO=[
+ {id:'bo',n:'Bơ vani',c:'#e8be7c',i:'#f6dfb0',sp:[[46,.22,.5,'#b98342',0,1]],r:{y:'khoảng 30 bánh cỡ 7 cm',chill:'ít nhất 1 giờ',thick:'khoảng 6 mm',bake:'175°C trong 10–12 phút',ing:['225 g bơ lạt, để mềm','200 g đường','1 quả trứng gà','2 thìa cà phê vani','380 g bột mì đa dụng','½ thìa cà phê muối']}},
+ {id:'so',n:'Socola',c:'#6a4330',i:'#8a5b43',sp:[[70,.25,.6,'#3a2015',0,1],[12,1.3,2.2,'#2e180f',.004,.8]],r:{y:'khoảng 25 bánh mỏng',chill:'ít nhất 20 phút',thick:'3–4 mm',bake:'175°C trong 8–10 phút',ing:['100 g bơ lạt, để mềm','80 g đường bột','1 quả trứng gà','1 thìa cà phê vani','180 g bột mì đa dụng','25 g bột cacao nguyên chất','½ thìa cà phê bột nở (tuỳ chọn)','1 nhúm muối']}},
+ {id:'gu',n:'Gừng quế',c:'#bd7a40',i:'#d79a5c',sp:[[110,.18,.42,'#7c4519',0,1]],r:{y:'36–42 bánh cỡ 7–8 cm',chill:'ít nhất 1 giờ',thick:'3–6 mm',bake:'175°C trong 8–10 phút',ing:['170 g bơ lạt','160 g đường nâu','255 g mật mía','1 quả trứng gà','450 g bột mì đa dụng','2 thìa cà phê bột gừng','2 thìa cà phê bột quế','¼ thìa cà phê bột đinh hương','1 thìa cà phê bột nở','½ thìa cà phê baking soda','1 thìa cà phê muối'],st:['Đun chảy bơ, tắt bếp rồi khuấy đường nâu, mật mía, muối và gia vị vào cho tan. Để nguội còn âm ấm.','Đánh trứng vào, sau đó trộn bột mì đã rây với bột nở và baking soda cho thành khối.','Chia đôi, ép dẹt, bọc kín, để ngăn mát ít nhất 1 giờ.','Cán dày 3–6 mm trên mặt bàn rắc bột, cắt hình. Muốn bánh hơi dẻo thì cán dày hơn.','Nướng 175°C trong 8–10 phút, tới khi mép hơi nâu và bánh chắc tay. Nguội hẳn mới trang trí.']}},
+ {id:'mt',n:'Matcha',c:'#b5bd6e',i:'#ccd38c',sp:[[90,.2,.5,'#7a8a3c',0,1]],r:{y:'khoảng 30 bánh cỡ 7 cm',chill:'ít nhất 1 giờ',thick:'khoảng 6 mm',bake:'165–170°C trong 10–12 phút (lửa thấp hơn để giữ màu xanh)',ing:['225 g bơ lạt, để mềm','200 g đường','1 quả trứng gà','365 g bột mì đa dụng','15 g bột matcha, rây chung với bột mì','½ thìa cà phê muối']}},
+ {id:'ym',n:'Yến mạch',c:'#cf9f62',i:'#e5c08a',ro:1.4,sp:[[95,1.3,2.5,'#ecd2a2',.0045,.58],[40,.3,.6,'#8a5b2c',0,1]],r:{y:'khoảng 24 bánh cỡ 7 cm',chill:'ít nhất 1 giờ',thick:'khoảng 6 mm',bake:'175°C trong 11–13 phút',ing:['170 g bơ lạt, để mềm','130 g đường nâu','1 quả trứng gà','1 thìa cà phê vani','200 g bột mì đa dụng','120 g yến mạch cán, xay vụn một nửa','½ thìa cà phê bột quế','½ thìa cà phê muối']}},
+ {id:'rv',n:'Red velvet',c:'#a03341',i:'#bb4c58',sp:[[70,.22,.5,'#5d0f1b',0,1]],r:{y:'khoảng 30 bánh cỡ 7 cm',chill:'ít nhất 1 giờ',thick:'khoảng 6 mm',bake:'175°C trong 10–12 phút',ing:['225 g bơ lạt, để mềm','200 g đường','1 quả trứng gà','1 thìa cà phê vani','1–2 thìa cà phê màu đỏ dạng gel, cho vào cùng trứng','365 g bột mì đa dụng','15 g bột cacao','½ thìa cà phê muối']}},
+];
+/* Khuôn cắt: vẽ trong khung 100×100, gốc ở giữa */
+const poly=(c,p,w)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.lineWidth=w;c.lineJoin='round';c.stroke()};
+const disc=(c,x,y,r,ry)=>{c.beginPath();c.ellipse(x,y,r,ry||r,0,0,TAU);c.fill()};
+const SH=[
+ {id:'tron',n:'Tròn',d:c=>disc(c,0,0,41)},
+ {id:'tim',n:'Trái tim',d:c=>{c.beginPath();c.moveTo(0,-21);c.bezierCurveTo(-7,-43,-44,-42,-44,-12);c.bezierCurveTo(-44,11,-17,26,0,41);c.bezierCurveTo(17,26,44,11,44,-12);c.bezierCurveTo(44,-42,7,-43,0,-21);c.fill()}},
+ {id:'sao',n:'Ngôi sao',d:c=>poly(c,Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?22:40;return[r*Math.cos(a),r*Math.sin(a)+3]}),9)},
+ {id:'hoa',n:'Bông hoa',d:c=>{disc(c,0,0,31);for(let i=0;i<8;i++)disc(c,30*Math.cos(i*TAU/8+.39),30*Math.sin(i*TAU/8+.39),12.5)}},
+ {id:'gau',n:'Gấu',d:c=>{disc(c,-27,-25,14);disc(c,27,-25,14);disc(c,0,6,40,35)}},
+ {id:'meo',n:'Mèo',d:c=>{poly(c,[[-33,-34],[-9,-22],[-31,2]],7);poly(c,[[33,-34],[9,-22],[31,2]],7);disc(c,0,8,40,33)}},
+ {id:'nguoi',n:'Người gừng',d:c=>{disc(c,0,-27,16.500);c.lineCap='round';c.lineWidth=17;c.beginPath();c.moveTo(-30,-5);c.quadraticCurveTo(0,-9,30,-5);c.moveTo(-3,8);c.lineTo(-18,35);c.moveTo(3,8);c.lineTo(18,35);c.stroke();c.lineWidth=26;c.beginPath();c.moveTo(0,-4);c.lineTo(0,12);c.stroke()}},
+ {id:'cay',n:'Cây thông',d:c=>{poly(c,[[0,-40],[19,-14],[-19,-14]],7);poly(c,[[0,-26],[27,7],[-27,7]],7);poly(c,[[0,-10],[35,28],[-35,28]],7);poly(c,[[-6,28],[6,28],[6,40],[-6,40]],4)}},
+];
+/* Kem. rid: vân dao, gl: độ bóng, h: độ dày */
+const IC=[
+ {id:'bo',n:'Kem bơ',lb:'kem bơ',note:'Mịn, giữ vân dao',rid:1,gl:.14,h:.020,r:{h:'Kem bơ',meta:'Đủ phết khoảng 24 bánh. Để vài giờ mặt kem se lại.',ing:['115 g bơ lạt, để mềm','240 g đường bột, rây mịn','1–2 thìa canh sữa tươi','1 thìa cà phê vani','1 nhúm muối'],st:['Đánh bơ 2 phút cho nhạt màu, cho đường bột vào từng phần, đánh thêm 2–3 phút tới khi bông.','Thêm sữa từng thìa tới khi kem mềm, dao quẹt vào để lại vân rõ mà không chảy.']}},
+ {id:'ho',n:'Đường hoàng gia',lb:'đường hoàng gia',note:'Bóng, tự chảy phẳng',rid:0,gl:.7,h:.013,r:{h:'Đường hoàng gia (royal icing)',meta:'Đủ phủ khoảng 20–24 bánh. Lớp mỏng khô trong 2–4 giờ, lớp dày nên để qua đêm.',ing:['240 g đường bột, rây mịn','1½ thìa canh bột meringue (khoảng 11 g)','65–75 ml nước ấm'],st:['Đánh tất cả ở tốc độ cao khoảng 2 phút tới khi đặc, bóng.','Thử độ lỏng: nhấc que lên, dải kem rơi xuống tan phẳng sau 7–10 giây là vừa để phủ. Đặc quá thêm nước từng ít một, lỏng quá thêm đường bột.','Phủ gần sát mép, dùng tăm dàn kem ra góc và chọc vỡ bọt khí.']}},
+ {id:'cc',n:'Kem phô mai',lb:'kem phô mai',note:'Béo, chua nhẹ',rid:.6,gl:.22,h:.019,r:{h:'Kem phô mai',meta:'Đủ phết khoảng 20 bánh. Bánh đã phết cần giữ trong ngăn mát.',ing:['115 g cream cheese, để lạnh','60 g bơ lạt, để mềm','150 g đường bột','½ thìa cà phê vani'],st:['Đánh bơ với đường bột cho bông.','Cho cream cheese lạnh và vani vào, đánh vừa mịn, dưới 1 phút để kem không bị lỏng.']}},
+ {id:'so',n:'Ganache socola',lb:'ganache socola',note:'Đậm, bóng',rid:.5,gl:.5,h:.016,c:[70,38,26],r:{h:'Ganache socola',meta:'Đủ phết khoảng 20 bánh.',ing:['100 g socola đen 55–70%, cắt nhỏ','100 ml whipping cream'],st:['Đun kem tới khi lăn tăn, rót lên socola, chờ 2 phút rồi khuấy từ giữa ra tới khi bóng mịn.','Để ở nhiệt độ phòng tới khi sệt như bơ đậu phộng rồi mới phết.']}},
+ {id:'md',n:'Mứt dâu',lb:'mứt dâu',note:'Chua ngọt, trong',rid:0,lump:1,gl:.85,h:.012,c:[190,26,48],r:{h:'Mứt dâu',meta:'Đủ phết khoảng 20 bánh.',ing:['200 g dâu tây, cắt nhỏ','80 g đường','1 thìa canh nước cốt chanh'],st:['Đun dâu, đường và chanh ở lửa vừa 12–15 phút, khuấy đều tới khi sệt lại.','Để nguội hẳn, mứt sẽ đặc thêm rồi hãy phết.']}},
+];
+const CO=[['Trắng','#faf5ea'],['Hồng dâu','#f5a3b7'],['Đỏ','#c9202f'],['Cam','#f08a3c'],['Vàng bơ','#f8d568'],['Xanh lá','#5f9e4a'],['Bạc hà','#a9dcc0'],['Xanh trời','#8fc1ee'],['Xanh lam','#2f5fb0'],['Tím','#b79ae0'],['Nâu cacao','#80502f'],['Đen','#2c2427']].map(([n,h])=>({n,h,c:hex(h)}));
+/* Cốm rắc. m: số hạt mỗi lần lắc */
+const RAIN=['#ff5d8f','#ffd23f','#5ec8f2','#7bd389','#b28dff','#ffffff'];
+const GN=[
+ {id:'com',n:'Cốm que',m:4,c:RAIN,ing:'2 thìa canh cốm que nhiều màu'},
+ {id:'tron',n:'Cốm tròn',m:6,c:RAIN,ing:'2 thìa canh cốm tròn'},
+ {id:'duong',n:'Đường ánh kim',m:9,c:['#ffffff','#fff0bd','#ffdbe8'],ing:'1 thìa canh đường hạt to trang trí'},
+ {id:'dua',n:'Dừa sợi',m:5,c:['#fffdf6','#f6ecd4'],ing:'3 thìa canh dừa nạo sấy'},
+ {id:'soc',n:'Socola sợi',m:5,c:['#3d2014','#5b331f'],ing:'2 thìa canh socola sợi'},
+ {id:'vun',n:'Bánh quy vụn',m:5,c:['#2b1c18','#3f2a22','#5a3b2e'],ing:'3 chiếc bánh quy socola, đập vụn'},
+];
+/* Topping đặt tay. r: bán kính bắt tay, up: giữ thẳng đứng; vẽ theo đơn vị 1/100 chiếc bánh */
+const P2=s=>new Path2D(s);
+const put=(c,p,f)=>{c.fillStyle=f;c.fill(p);c.shadowColor='transparent'};
+const rad=(c,x,y,r,a,b,m)=>{const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r*1.05);g.addColorStop(0,a);if(m)g.addColorStop(.55,m);g.addColorStop(1,b);return g};
+const ring=r=>{const p=new Path2D();p.arc(0,0,r,0,TAU);return p};
+const HRT='M0 8.600C-5.500 5.500-8.500 1-7.600-3.600-6.800-7.800-2-8.600 0-5.600 2-8.600 6.800-7.800 7.600-3.600 8.500 1 5.500 5.500 0 8.600Z';
+const TP=[
+ {id:'dau',n:'Lát dâu tây',one:'lát dâu tây',r:8,ing:'dâu tây tươi, cắt lát, thấm khô',d:c=>{const p=P2('M0 9.200C-5.500 6.800-8 1-7-3.800-6.200-7.200-2.500-7.600 0-6.600 2.500-7.600 6.200-7.200 7-3.800 8 1 5.500 6.800 0 9.200Z');put(c,p,'#d3172f');c.save();c.scale(.8,.82);const g=c.createRadialGradient(0,-1,.5,0,0,8.500);g.addColorStop(0,'#fff4ee');g.addColorStop(.45,'#ffc3bd');g.addColorStop(1,'#ee4c5a');c.fillStyle=g;c.fill(p);c.restore();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.45;c.beginPath();for(let i=0;i<9;i++){const a=i*TAU/9+.2;c.moveTo(1.300*Math.cos(a),1.800*Math.sin(a));c.lineTo(4*Math.cos(a),4.800*Math.sin(a))}c.stroke();c.fillStyle='#fff8f0';c.beginPath();c.ellipse(0,0,1.100,2.200,0,0,TAU);c.fill();c.fillStyle='#ffe08a';for(let i=0;i<13;i++){const a=i*TAU/13;c.beginPath();c.ellipse(6.500*Math.cos(a)*(1-.12*Math.sin(a)),7*Math.sin(a)+.3,.3,.5,a,0,TAU);c.fill()}}},
+ {id:'vq',n:'Việt quất',one:'quả việt quất',r:5,ing:'việt quất tươi, thấm khô',d:c=>{put(c,ring(4.400),rad(c,0,0,4.400,'#8290d6','#1d2552','#3c4a92'));c.fillStyle='#161c40';c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10,r=i%2?.8:1.900;c.lineTo(r*Math.cos(a)+.4,r*Math.sin(a)+.3)}c.fill();c.fillStyle='rgba(255,255,255,.35)';disc(c,-1.900,-2.100,.9,.6)}},
+ {id:'chip',n:'Giọt socola',one:'giọt socola',r:4,ing:'socola chip',d:c=>{put(c,ring(3.300),rad(c,0,0,3.300,'#8a5a42','#28130b','#4b2a1b'));c.strokeStyle='rgba(20,8,3,.45)';c.lineWidth=.5;c.beginPath();c.arc(.2,.2,1.700,.4,4.600);c.stroke();c.fillStyle='#6d422d';disc(c,-.1,-.1,.75);c.fillStyle='rgba(255,255,255,.55)';disc(c,-1.300,-1.500,.55,.35)}},
+ {id:'kd',n:'Kẹo đậu màu',one:'viên kẹo đậu',r:4.6,ing:'kẹo socola đậu nhiều màu',d:(c,r)=>{const k=['#d8232f','#f3b61f','#2f8fd8','#3fa552','#ee7424','#7a4a2e'][r%6];put(c,ring(4),k);c.fillStyle=rad(c,0,0,4,'rgba(255,255,255,.7)','rgba(0,0,0,.32)','rgba(255,255,255,0)');c.fill(ring(4));c.fillStyle='rgba(255,255,255,.7)';disc(c,-1.400,-1.700,.9,.5)}},
+ {id:'hn',n:'Hạnh nhân lát',one:'lát hạnh nhân',r:6,ing:'hạnh nhân cắt lát, rang nhẹ',d:c=>{const p=P2('M-6.800 0C-4.500-3.600 1.500-4.200 6.900 0 1.500 4.200-4.500 3.600-6.800 0Z');put(c,p,'#9a6233');c.save();c.scale(.9,.84);c.fillStyle=rad(c,0,0,7,'#fff6df','#eccf9c');c.fill(p);c.restore();c.strokeStyle='rgba(160,110,60,.4)';c.lineWidth=.35;c.beginPath();c.moveTo(-4.500,.2);c.quadraticCurveTo(0,-1,5,0);c.stroke()}},
+ {id:'mm',n:'Marshmallow',one:'viên marshmallow',r:5,ing:'marshmallow mini',d:c=>{const p=P2('M-2.600-4.200H2.600Q4.300-4.200 4.300-2.500V2.500Q4.300 4.200 2.600 4.200H-2.600Q-4.300 4.200-4.300 2.500V-2.500Q-4.300-4.200-2.600-4.200Z');put(c,p,rad(c,0,0,5.500,'#ffffff','#e3d7d8','#fdf8f6'));c.strokeStyle='rgba(150,120,125,.3)';c.lineWidth=.35;c.beginPath();c.ellipse(0,0,2.700,2.500,0,0,TAU);c.stroke()}},
+ {id:'oc',n:'Óc chó',one:'nhân óc chó',r:6,ing:'óc chó rang',d:c=>{const p=P2('M0-5.600C2.500-7 6-5.200 5.900-2.400 7.400-.8 6.800 2.200 5 3 4.400 5.600 1.500 6.200 0 5 -1.500 6.200-4.400 5.600-5 3-6.800 2.200-7.400-.8-5.900-2.400-6-5.200-2.500-7 0-5.600Z');put(c,p,rad(c,0,0,7,'#e0ab6c','#8a5226','#b97a40'));c.strokeStyle='rgba(90,48,16,.7)';c.lineWidth=.6;c.stroke(P2('M0-5.400C-.8-2 .8 1 0 4.900M-1-3C-3-4-4.500-3-4.600-1.500M1-3C3-4 4.500-3 4.600-1.500M-.4 0C-2.500-.8-4 .4-5.200.4M.4 0C2.500-.8 4 .4 5.200.4M-.6 2.500C-2.200 1.900-3.200 3-4 3.700M.6 2.500C2.200 1.900 3.200 3 4 3.700'))}},
+ {id:'mat',n:'Mắt kẹo',one:'mắt kẹo',up:1,r:4.4,ing:'mắt kẹo ăn được',d:(c,r)=>{put(c,ring(3.700),rad(c,0,0,4.500,'#ffffff','#d9d9e2','#fbfbfd'));const a=r/16*TAU;c.fillStyle='#17141c';disc(c,.8*Math.cos(a),.8*Math.sin(a),2.100);c.fillStyle='#fff';disc(c,.8*Math.cos(a)-.7,.8*Math.sin(a)-.8,.65)}},
+ {id:'tim',n:'Tim đường',one:'tim đường',up:1,r:4.4,ing:'tim đường trang trí',d:(c,r)=>{const p=P2(HRT);c.save();c.scale(.5,.5);put(c,p,['#e2304b','#ff8fae','#ffffff'][r%3]);c.fillStyle=rad(c,0,0,9,'rgba(255,255,255,.65)','rgba(90,0,20,.3)','rgba(255,255,255,0)');c.fill(p);c.restore()}},
+ {id:'ngoc',n:'Ngọc trai đường',one:'viên ngọc trai đường',r:3,ing:'ngọc trai đường ăn được',d:c=>put(c,ring(1.900),rad(c,0,0,1.900,'#ffffff','#a79f9a','#efe8e0'))},
+ {id:'no',n:'Nơ đường',one:'chiếc nơ đường',up:1,r:8,ing:'fondant tạo hình nơ',d:(c,r)=>{const k=['#d3223c','#f48fb0','#3f74c9'][r%3],p=P2('M0 0C-3-5-8-6-9-4-9.800-1-9.600 2.500-8.600 4.200-6.500 5.500-2.500 3 0 0 2.500 3 6.500 5.500 8.600 4.200 9.600 2.500 9.800-1 9-4 8-6 3-5 0 0Z');put(c,P2('M-1.200.5L-5 8.500-2.600 7.800-1.200 9.200.8 1.200ZM1.200.5L5 8.500 2.600 7.800 1.200 9.200-.8 1.200Z'),k);c.shadowColor='rgba(45,20,5,.35)';put(c,p,k);c.fillStyle=rad(c,0,-1,10,'rgba(255,255,255,.5)','rgba(0,0,0,.25)','rgba(255,255,255,0)');c.fill(p);c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=.5;c.stroke(P2('M-1.500-.4C-3.500-1.500-5.500-1.600-7-1M1.500-.4C3.500-1.500 5.500-1.600 7-1M-1.500.6C-3.500 1.600-5 2-6.500 2.200M1.500.6C3.500 1.600 5 2 6.500 2.200'));put(c,P2('M-1.700-2.100H1.700Q2.500 0 1.700 2.100H-1.700Q-2.500 0-1.700-2.100Z'),k);c.fillStyle='rgba(255,255,255,.3)';disc(c,-.5,-.8,.8,.6)}},
+ {id:'gay',n:'Kẹo gậy',one:'cây kẹo gậy',up:1,r:8,ing:'kẹo gậy bạc hà mini',d:c=>{c.lineCap='round';c.lineWidth=3;c.strokeStyle='#fffaf5';const p=P2('M2.500 9V-3.500A3.800 3.800 0 0 0-5.100-3.500V-2');c.stroke(p);c.shadowColor='transparent';c.lineCap='butt';c.setLineDash([1.700,1.900]);c.strokeStyle='#d3223c';c.stroke(p);c.setLineDash([]);c.lineCap='round';c.lineWidth=.6;c.strokeStyle='rgba(255,255,255,.7)';c.stroke(P2('M1.700 8.500V-3.500A3 3 0 0 0-4.300-3.700'))}},
+];
+const BX=[{id:'xanh',n:'Xanh cổ điển',c:['#2a62bd','#163f86','#5b93e6'],cv:'#cf2540'},{id:'do',n:'Đỏ anh đào',c:['#c8233b','#8c1226','#ea5d70'],cv:'#24539f'},{id:'hong',n:'Hồng phấn',c:['#ef9fb7','#cf6f8d','#fbcbd8'],cv:'#cf2540'}];
+const DR=[{id:'0',n:'Không cần'},{id:'su',n:'Sữa tươi',l:'#fdf9f0',l2:'#e9dfcf'},{id:'ca',n:'Cacao nóng',l:'#8a5636',l2:'#5a3119',mm:1},{id:'tr',n:'Trà đào',l:'#ee9a3e',l2:'#b85f16',le:1},{id:'cf',n:'Cà phê sữa',l:'#b98459',l2:'#7d4f2d'}];
+
+/* ================= HÌNH BÁNH: trường khoảng cách tới mép ================= */
+function edt(f,n){const d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),g=new Float64Array(n);
+ const pass=(o,st)=>{for(let q=0;q<n;q++)g[q]=f[o+q*st];let k=0;v[0]=0;z[0]=-1e20;z[1]=1e20;
+  for(let q=1;q<n;q++){let s;do{const r=v[k];s=(g[q]+q*q-g[r]-r*r)/(2*q-2*r)}while(s<=z[k]&&--k>-1);k++;v[k]=q;z[k]=s;z[k+1]=1e20}
+  k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;const r=v[k];d[q]=(q-r)*(q-r)+g[r]}
+  for(let q=0;q<n;q++)f[o+q*st]=d[q]};
+ for(let x=0;x<n;x++)pass(x,n);for(let y=0;y<n;y++)pass(y*n,1);return f}
+const B0=256,SB={},SC={};
+function baseSdf(sh){if(SB[sh])return SB[sh];const n=B0,cv=canvas(n),c=cv.getContext('2d',{willReadFrequently:true});c.translate(n/2,n/2);c.scale(n/100,n/100);c.fillStyle=c.strokeStyle='#000';SH[sh].d(c);
+ const a=c.getImageData(0,0,n,n).data,N=n*n,INF=1e9;let f=new Float64Array(N);
+ for(let i=0;i<N;i++)f[i]=a[i*4+3]>127?0:INF;edt(f,n);const r2=49;
+ let g=new Float64Array(N);for(let i=0;i<N;i++)g[i]=f[i]<r2?INF:0;edt(g,n);
+ const inn=new Float64Array(N),out=new Float64Array(N);for(let i=0;i<N;i++){const m=g[i]>r2;inn[i]=m?INF:0;out[i]=m?0:INF}edt(inn,n);edt(out,n);
+ let s=new Float32Array(N);for(let i=0;i<N;i++)s[i]=(Math.sqrt(inn[i])-Math.sqrt(out[i]))/n;
+ for(let k=0;k<2;k++){const t=s.slice();for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x;t[i]=(s[i]*4+(s[i-1]+s[i+1]+s[i-n]+s[i+n])*2+s[i-n-1]+s[i-n+1]+s[i+n-1]+s[i+n+1])/16}s=t}
+ return SB[sh]=s}
+function sdf(sh,N){const key=sh+'-'+N;if(SC[key])return SC[key];const b=baseSdf(sh),n=B0,o=new Float32Array(N*N),k=n/N;
+ for(let y=0,i=0;y<N;y++){const v=cl((y+.5)*k-.5,0,n-1.001),yi=v|0,fy=v-yi;for(let x=0;x<N;x++,i++){const u=cl((x+.5)*k-.5,0,n-1.001),xi=u|0,fx=u-xi,j=yi*n+xi;o[i]=((b[j]*(1-fx)+b[j+1]*fx)*(1-fy)+(b[j+n]*(1-fx)+b[j+n+1]*fx)*fy)*N}}
+ return SC[key]=o}
+/* nhiễu mịn cho mặt bánh và vân kem */
+const NT=new Float32Array(4096);{const r=rng(77);for(let i=0;i<4096;i++)NT[i]=r()}
+const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);let fx=x-xi,fy=y-yi;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=(yi&63)<<6,b=(yi+1&63)<<6,c=xi&63,d=xi+1&63;return(NT[a|c]*(1-fx)+NT[a|d]*fx)*(1-fy)+(NT[b|c]*(1-fx)+NT[b|d]*fx)*fy};
+const TC={};
+function dtex(di,N){const key=di+'-'+N;if(TC[key])return TC[key];const D=DO[di],n=N*N,h=new Float32Array(n),c=new Uint8ClampedArray(n*3),k=100/N,[r,g,b]=hex(D.c);
+ for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const u=x*k,v=y*k,a=vn(u*.11+3,v*.11),m=vn(u*.8,v*.8+9),f=vn(u*2.6,v*2.6),s=.91+.1*a+.07*m+.09*(f-.5);h[i]=(m*.55+f*.45)*.0021*N*(D.ro||1);c[i*3]=r*s;c[i*3+1]=g*s*(.96+.05*a);c[i*3+2]=b*s*(.92+.1*a)}
+ const R=rng(di*97+5);
+ for(const[cnt,r0,r1,col,hh,fl]of D.sp){const[cr,cg,cb]=hex(col);for(let j=0;j<cnt;j++){const X=R()*N,Y=R()*N,ra=(r0+R()*(r1-r0))/k,rb=ra*fl,an=R()*Math.PI,ca=Math.cos(an),sa=Math.sin(an),t=.75+R()*.25;
+  for(let y=Math.max(0,Math.floor(Y-ra));y<=Math.min(N-1,Y+ra);y++)for(let x=Math.max(0,Math.floor(X-ra));x<=Math.min(N-1,X+ra);x++){const dx=x-X,dy=y-Y,p=(dx*ca+dy*sa)/ra,q=(dy*ca-dx*sa)/rb,e=p*p+q*q;if(e>=1)continue;const i=y*N+x,w=t*Math.min(1,(1-e)*3);c[i*3]+=(cr-c[i*3])*w;c[i*3+1]+=(cg-c[i*3+1])*w;c[i*3+2]+=(cb-c[i*3+2])*w;if(hh)h[i]+=hh*N*Math.sqrt(1-e)}}}
+ return TC[key]={h,c}}
+
+/* ================= MẶT BÁNH: độ dày kem H, màu kem K ================= */
+const G=256; /* lưới toạ độ của mọi nét, cũng là lưới ghi vào link */
+function newSurf(N,di,sh){const n=N*N,S={N,SD:null,TX:null,CZ:new Float32Array(n),CB:null,H:new Float32Array(n),K:new Float32Array(n*4),it:[]};
+ if(di!=null){const sd=S.SD=sdf(sh,N),t=dtex(di,N);S.TX=t.c;S.CB=new Float32Array(n);const ew=.05*N,hc=.034*N;for(let i=0;i<n;i++){const s=sd[i];if(s>0){const e=s<ew?1-s/ew:0;S.CB[i]=hc*Math.sqrt(1-e*e);S.CZ[i]=S.CB[i]+t.h[i]}}}
+ return S}
+function shade(S,ctx,x0=0,y0=0,x1=S.N,y1=S.N){const N=S.N;x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(N,Math.ceil(x1));y1=Math.min(N,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;
+ const im=ctx.createImageData(w,h),D=im.data,{SD,H,K,CZ,TX}=S,q=Math.max(1,Math.round(.011*N)),ox=Math.round(.012*N),oy=Math.round(.022*N),iT=1/(.0032*N),iS=1/(.022*N),eb=.085*N;
+ const lx=-.47,ly=-.6,lz=.647,hx=-.259,hy=-.331,hz=.9075;let o=0;
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++,o+=4){const i=y*N+x,sd=SD?SD[i]:0,hh=H[i];let cv=hh*iT;if(cv>1)cv=1;
+  const al=SD?(sd<=-.5?0:sd>=.5?1:sd+.5):cv;let sa=0;
+  if(al<1&&x>=ox&&y>=oy){const j=(y-oy)*N+x-ox;if(SD){let t=(SD[j]+.03*N)/(.05*N);t=t<0?0:t>1?1:t;sa=t*t*.42}else{let t=H[j]*iS;sa=(t>1?1:t)*.25}}
+  if(al<=0){if(sa>0){D[o]=74;D[o+1]=44;D[o+2]=20;D[o+3]=sa*255}continue}
+  const xm=x>0?i-1:i,xp=x<N-1?i+1:i,ym=y>0?i-N:i,yp=y<N-1?i+N:i,z=CZ[i]+hh,gx=(CZ[xp]+H[xp]-CZ[xm]-H[xm])*.5,gy=(CZ[yp]+H[yp]-CZ[ym]-H[ym])*.5,il=1/Math.sqrt(gx*gx+gy*gy+1);
+  let k=.46+.54*(lz-gx*lx-gy*ly)*il/lz;k=k<.44?.44:k>1.3?1.3:k;
+  if(x>=q&&y>=q){const j=i-q*N-q;let dh=(CZ[j]+H[j]-z)*iS;if(dh>0)k*=1-(dh>1?1:dh)*.28}
+  let r=0,g=0,b=0,i4=i*4;
+  if(TX&&cv<1){const t=i*3;r=TX[t];g=TX[t+1];b=TX[t+2];if(sd<eb){let e=1-sd/eb;if(e>1)e=1;e*=e;r*=1-.2*e;g*=1-.34*e;b*=1-.46*e}}
+  if(cv>0){r+=(K[i4]-r)*(TX?cv:1);g+=(K[i4+1]-g)*(TX?cv:1);b+=(K[i4+2]-b)*(TX?cv:1)}
+  let nh=(hz-gx*hx-gy*hy)*il;nh*=nh;nh*=nh;nh*=nh;const n8=nh;nh*=nh;nh*=nh;const gl=K[i4+3]*cv,sp=nh*gl*150+n8*gl*16+(1-cv)*nh*8;
+  D[o]=r*k+sp;D[o+1]=g*k+sp;D[o+2]=b*k+sp;D[o+3]=(al+(1-al)*sa)*255}
+ ctx.putImageData(im,x0,y0)}
+/* vân dao: một dải gợn ngẫu nhiên theo bề ngang lưỡi dao */
+function profile(seed){const r=rng(seed),P=new Float32Array(66);for(const[f,a]of[[4,.3],[9,.42],[21,.28]]){const L=Array.from({length:f+2},r);for(let j=0;j<=65;j++){const x=Math.min(j,64)/64*f,i=Math.floor(x);let t=x-i;t=t*t*(3-2*t);P[j]+=a*(L[i]*(1-t)+L[i+1]*t)}}
+ let a=9,b=-9;for(const v of P){a=Math.min(a,v);b=Math.max(b,v)}for(let j=0;j<66;j++)P[j]=(P[j]-a)/(b-a);return P}
+const KW=.12,PW=.0185,LOAD=4.8; /* nửa bề rộng dao, nửa bề rộng nét kem, quãng đường một lần xúc kem */
+function begin(S,op){const N=S.N,pipe=op.k===1,ic=IC[op.i|0];return{S,op,pipe,ic,col:pipe?CO[op.c].c:ic.c||CO[op.c].c,w:(pipe?PW:KW)*N,s:0,sd:op.p[0]*131+op.p[1]*977+(op.i|0)*31+7,P:profile(op.p[0]*131+op.p[1]*977+(op.i|0)*31+7),H0:pipe?S.H.slice():null,tm:pipe||N<300?null:new Uint8Array(N*N),full:null,n:0,hit:0,box:null}}
+function seg(st,ax,ay,bx,by,first,last){const{S,w,ic,col,P,pipe,H0}=st,{N,SD,H,K,CZ,CB}=S;let dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<.001){dx=1;dy=0;L=.001}else{dx/=L;dy/=L}
+ const X0=Math.max(1,Math.floor(Math.min(ax,bx)-w-1)),X1=Math.min(N-2,Math.ceil(Math.max(ax,bx)+w+1)),Y0=Math.max(1,Math.floor(Math.min(ay,by)-w-1)),Y1=Math.min(N-2,Math.ceil(Math.max(ay,by)+w+1));if(X1<X0||Y1<Y0)return;
+ const b=st.box;st.box=b?[Math.min(b[0],X0),Math.min(b[1],Y0),Math.max(b[2],X1),Math.max(b[3],Y1)]:[X0,Y0,X1,Y1];const u=st.full;st.full=u?[Math.min(u[0],X0),Math.min(u[1],Y0),Math.max(u[2],X1),Math.max(u[3],Y1)]:[X0,Y0,X1,Y1];
+ const mg=(pipe?.01:.02)*N,h0=ic.h*N,iw=1/w,rid=ic.rid,gl=pipe?.3:ic.gl,ish=1/(.022*N),cp=pipe?1:1.7,ft=.035*N,[cr,cg,cb]=col;
+ const s0=st.s/N,cx=(ax+bx)/2|0,cy=(ay+by)/2|0,on=!SD||SD[cl(cy,0,N-1)*N+cl(cx,0,N-1)]>0,s1=s0+(on?L/N:0);st.s=s1*N;
+ const ld=s=>{const t=cl((s/LOAD-.55)/.45,0,1);return 1-t*t*(3-2*t)*.92},l0=pipe?1:ld(s0),l1=pipe?1:ld(s1),q=st.sd%61;
+ const w0=.2*(vn(s0*7,q)-.5),w1=.2*(vn(s1*7,q)-.5),e0=-.13*vn(s0*17,q+7),e1=-.13*vn(s1*17,q+7),t0=.9+.2*vn(s0*23,q+3),t1=.9+.2*vn(s1*23,q+3);
+ for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const rx=x-ax,ry=y-ay,t=rx*dx+ry*dy,v=ry*dx-rx*dy;let d;
+  if(t<0){if(!first)continue;const e=t*cp;d=Math.sqrt(v*v+e*e)}else if(t>L){const e=(t-L)*cp;d=Math.sqrt(v*v+e*e)}else d=v<0?-v:v;
+  if(d>w)continue;const i=y*N+x,sd=SD?SD[i]:1e3;if(sd<mg)continue;const i4=i*4,old=H[i];
+  if(pipe){const u=d*iw,nh=H0[i]+Math.sqrt(1-u*u)*w*.95;if(nh>old){H[i]=nh;st.hit=1;if(CB)CZ[i]=CB[i];K[i4]=cr;K[i4+1]=cg;K[i4+2]=cb;K[i4+3]=gl}continue}
+  const tt=t<0?0:t>L?1:t/L,e=(w-d)*iw+e0+(e1-e0)*tt;if(e<=0)continue;const load=l0+(l1-l0)*tt;let sh=(sd-mg)*ish;sh=sh>1?1:sh*(2-sh);const a=(e<.14?e/.14:1)*(first||t>ft?1:t/ft);let m;
+  if(rid<.05){const u=e<.34?e/.34:1;let th=h0*Math.sqrt(u*(2-u))*sh*(.35+.65*load);if(ic.lump)th*=.72+.5*vn(x/N*30,y/N*30);if(load<.25&&vn(x/N*40,y/N*40)>load*3)continue;m=old<h0*.08?1:a*.55;H[i]=th>old?th:old+(th-old)*a*.5;st.hit=1}
+  else{let u=(v*iw+w0+(w1-w0)*tt)*.5+.5;u=(u<0?0:u>1?1:u)*64;const j=u|0,p=P[j]+(P[j+1]-P[j])*(u-j);
+   let th=h0*(load*(1-.36*rid*(1-p))-(1-load)*1.05*(1-p))*(t0+(t1-t0)*tt);if(e<.24)th+=h0*.26*rid*load*Math.sin(e/.24*Math.PI);if(last&&t>L)th+=h0*.5*(t-L)*cp*iw*load;th*=sh;
+   if(th<=h0*.05){if(old>0)H[i]=old*(1-.05*(1-p)*a);continue}
+   H[i]=old+((old>th?old*.4+th*.6:th)-old)*a;m=old<h0*.1?1:a*(.26+.66*p*p);st.hit=1}
+  if(st.tm)st.tm[i]=1;if(CB)CZ[i]+=(CB[i]-CZ[i])*a*.6;K[i4]+=(cr-K[i4])*m;K[i4+1]+=(cg-K[i4+1])*m;K[i4+2]+=(cb-K[i4+2])*m;K[i4+3]+=(gl-K[i4+3])*m}}
+function add(st,gx,gy){const f=st.S.N/G,x=(gx+.5)*f,y=(gy+.5)*f;
+ if(st.n===0){st.px=st.mx=x;st.py=st.my=y}
+ else{const mx=(st.px+x)/2,my=(st.py+y)/2;if(st.n===1)seg(st,st.px,st.py,mx,my,true,false);
+  else{const k=st.pipe?3:2;let ax=st.mx,ay=st.my;for(let i=1;i<=k;i++){const t=i/k,a=(1-t)*(1-t),b=2*t*(1-t),c=t*t,qx=a*st.mx+b*st.px+c*mx,qy=a*st.my+b*st.py+c*my;seg(st,ax,ay,qx,qy,false,false);ax=qx;ay=qy}}
+  st.mx=mx;st.my=my;st.px=x;st.py=y}
+ st.n++;if(!st.pipe){const u=100/st.S.N,X=x*u,Y=y*u,R=(KW*100-1)**2;st.S.it=st.S.it.filter(p=>p.k||(p.x-X)**2+(p.y-Y)**2>R)}}
+function finish(st){if(st.n===1)seg(st,st.px,st.py,st.px+st.S.N*.004,st.py,true,true);else seg(st,st.mx,st.my,st.px,st.py,false,true);soften(st)}
+/* kem mềm tự liền lại ở chỗ dao quay đầu */
+function soften(st){const m=st.tm,b=st.full;if(!m||!b)return;const{N,H}=st.S;for(let k=N>600?2:1;k--;){const T=H.slice();for(let y=b[1];y<=b[3];y++)for(let x=b[0];x<=b[2];x++){const i=y*N+x;if(!m[i]||!T[i-1]||!T[i+1]||!T[i-N]||!T[i+N])continue;H[i]=(T[i]*4+(T[i-1]+T[i+1]+T[i-N]+T[i+N])*2+T[i-N-1]+T[i-N+1]+T[i+N-1]+T[i+N+1])/16}}st.box=b}
+/* nét thưa đọc từ link được nối cong lại cho mượt */
+function dense(p){const o=[p[0],p[1]],n=p.length/2,at=i=>{i=cl(i,0,n-1);return[p[i*2],p[i*2+1]]};
+ for(let i=0;i<n-1;i++){const[a,b]=at(i-1),[c,d]=at(i),[e,f]=at(i+1),[g,h]=at(i+2),L=Math.hypot(e-c,f-d),k=L>13?Math.ceil(L/9):1;
+  for(let j=1;j<=k;j++){if(j===k){o.push(e,f);break}const t=j/k,t2=t*t,t3=t2*t,q=(A,B,C,D)=>B+.35*((C-A)*(t3-2*t2+t)+(D-B)*(t3-t2))+(C-B)*(3*t2-2*t3);o.push(q(a,c,e,g),q(b,d,f,h))}}
+ return o}
+function grains(op,i){const X=op.p[i]/2.56,Y=op.p[i+1]/2.56,r=rng(op.p[i]*911+op.p[i+1]*37+i*7919+op.t*101),g=GN[op.t],o=[];for(let j=0;j<g.m;j++){const a=r()*TAU,d=Math.sqrt(r())*8.5;o.push({k:0,t:op.t,x:X+Math.cos(a)*d,y:Y+Math.sin(a)*d,a:r()*Math.PI,c:Math.floor(r()*g.c.length),z:.8+r()*.4})}return o}
+const sticky=(S,q)=>{const N=S.N,x=Math.round(q.x*N/100),y=Math.round(q.y*N/100);return x>0&&y>0&&x<N&&y<N&&S.H[y*N+x]>.004*N};
+function apply(S,op){if(op.k<2){const st=begin(S,op),p=dense(op.p);for(let i=0;i<p.length;i+=2)add(st,p[i],p[i+1]);finish(st)}
+ else if(op.k===2){for(let i=0;i<op.p.length;i+=2)for(const q of grains(op,i))if(sticky(S,q))S.it.push(q)}
+ else S.it.push({k:1,op})}
+/* vẽ cốm và topping */
+function grain(c,q,u){const g=GN[q.t],id=g.id,x=q.x*u,y=q.y*u,z=q.z*u,co=g.c[q.c],ca=Math.cos(q.a),sa=Math.sin(q.a);
+ if(id==='com'||id==='soc'||id==='dua'){const L=(id==='dua'?2.300:id==='soc'?1.500:1.500)*z,b=id==='dua'?.8*z:0;c.lineCap='round';const ln=(ox,oy,w,s)=>{c.lineWidth=w;c.strokeStyle=s;c.beginPath();c.moveTo(x-ca*L+ox,y-sa*L+oy);c.quadraticCurveTo(x-sa*b+ox,y+ca*b+oy,x+ca*L+ox,y+sa*L+oy);c.stroke()};const w=(id==='dua'?.62:1.050)*z;ln(.25*u,.5*u,w,'rgba(50,22,8,.38)');ln(0,0,w,co);ln(-.12*u,-.2*u,w*.3,'rgba(255,255,255,.5)')}
+ else if(id==='tron'){c.fillStyle='rgba(50,22,8,.38)';disc(c,x+.2*u,y+.4*u,.85*z);c.fillStyle=co;disc(c,x,y,.85*z);c.fillStyle='rgba(255,255,255,.7)';disc(c,x-.25*z,y-.3*z,.28*z)}
+ else{const n=id==='duong'?4:5,R=(id==='duong'?.62:1.250)*z,pt=(ox,oy)=>{c.beginPath();for(let i=0;i<n;i++){const a=q.a+i*TAU/n,r=R*(n===5?.65+.5*NT[(q.c*71+i*13+Math.floor(q.x*9))&4095]:1);c.lineTo(x+ox+r*Math.cos(a),y+oy+r*Math.sin(a))}c.closePath();c.fill()};c.fillStyle='rgba(50,22,8,.32)';pt(.2*u,.35*u);c.fillStyle=co;pt(0,0);if(n===4&&q.c===0){c.fillStyle='#fff';c.fillRect(x-.9*z,y-.09*z,1.8*z,.18*z);c.fillRect(x-.09*z,y-.9*z,.18*z,1.8*z)}else if(n===5){c.fillStyle='rgba(255,255,255,.16)';disc(c,x-.2*z,y-.3*z,.5*z,.35*z)}}}
+function drawTop(c,op,u,z=1){const t=TP[op.t];c.save();c.translate((op.x+.5)/2.56*u,(op.y+.5)/2.56*u);c.rotate(t.up?(op.r-8)*.055:op.r/16*TAU);c.scale(u*z,u*z);c.shadowColor='rgba(45,20,5,.45)';c.shadowBlur=1.5*u;c.shadowOffsetX=.6*u;c.shadowOffsetY=1.1*u*z*z;t.d(c,op.r);c.restore()}
+function items(S,c,skip){const u=S.N/100;for(const q of S.it)if(q.k){if(q.op!==skip)drawTop(c,q.op,u,q.z||1)}else grain(c,q,u)}
+function compose(ck,N){const S=newSurf(N,ck.d,ck.s);ck.o.forEach(o=>apply(S,o));const cv=canvas(N),c=cv.getContext('2d');shade(S,c);items(S,c);return cv}
+
+/* ================= MÃ HOÁ LINK ================= */
+const AL='0123456789abcdefghijklmnopqrstuv';
+const crc=s=>{let h=7;for(const c of s)h=(h*33+c.charCodeAt(0))%1021;return AL[h>>5]+AL[h&31]};
+function rdp(p,eps){const n=p.length/2;if(n<3)return p;const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const go=(a,b)=>{let m=0,k=-1;const ax=p[a*2],ay=p[a*2+1],dx=p[b*2]-ax,dy=p[b*2+1]-ay,L=dx*dx+dy*dy;for(let i=a+1;i<b;i++){const rx=p[i*2]-ax,ry=p[i*2+1]-ay,t=L?cl((rx*dx+ry*dy)/L,0,1):0,d=Math.hypot(rx-t*dx,ry-t*dy);if(d>m){m=d;k=i}}if(m>eps){keep[k]=1;go(a,k);go(k,b)}};go(0,n-1);const o=[];for(let i=0;i<n;i++)if(keep[i])o.push(p[i*2],p[i*2+1]);return o}
+function step31(p){const o=[p[0],p[1]];for(let i=2;i<p.length;i+=2){const x=o[o.length-2],y=o[o.length-1],dx=p[i]-x,dy=p[i+1]-y,k=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/31)||1;for(let j=1;j<=k;j++)o.push(Math.round(x+dx*j/k),Math.round(y+dy*j/k))}return o.slice(0,510)}
+/* nét dao bị các nét sau phủ kín thì không cần ghi vào link */
+function hidden(ops,a){const A=dense(ops[a].p),later=ops.slice(a+1).filter(o=>o.k===0).map(o=>dense(o.p));if(!later.length)return false;for(let i=0;i<A.length;i+=2)if(!later.some(L=>{for(let j=0;j<L.length;j+=2)if((L[j]-A[i])**2+(L[j+1]-A[i+1])**2<170)return true;return false}))return false;return true}
+function pack(B){let out='',v=0,n=0;const w=(x,b)=>{for(let i=b-1;i>=0;i--){v=v<<1|(x>>i&1);if(++n===5){out+=AL[v];v=0;n=0}}},pts=p=>{w(p.length/2,8);w(p[0],8);w(p[1],8);for(let i=2;i<p.length;i+=2){w(p[i]-p[i-2]&63,6);w(p[i+1]-p[i-1]&63,6)}},txt=s=>{const b=new TextEncoder().encode(s);w(b.length,9);b.forEach(x=>w(x,8))};
+ w(1,3);w(B.c.length-1,2);w(B.k,3);w(B.b,2);
+ for(const c of B.c){const o=c.o.filter((x,i)=>x.k!==0||!hidden(c.o,i));w(c.d,3);w(c.s,4);w(o.length,7);for(const x of o){w(x.k,2);if(x.k===0){w(x.i,3);w(x.c,4);pts(step31(rdp(x.p,1.8)))}else if(x.k===1){w(x.c,4);pts(step31(rdp(x.p,.9)))}else if(x.k===2){w(x.t,3);pts(x.p)}else{w(x.t,4);w(x.x,8);w(x.y,8);w(x.r,4)}}}
+ txt(B.to);txt(B.fr);txt(B.no);if(n)out+=AL[v<<(5-n)];return out+crc(out)}
+function unpack(str){if(typeof str!=='string'||str.length<8||crc(str.slice(0,-2))!==str.slice(-2))return null;const s=str.slice(0,-2);let p=0;const r=b=>{let v=0;for(let i=0;i<b;i++,p++){const c=AL.indexOf(s[p/5|0]);if(c<0)throw 0;v=v<<1|(c>>(4-p%5)&1)}return v},ix=(b,m)=>{const v=r(b);return v<m?v:0},sg=()=>{const v=r(6);return v>31?v-64:v},pts=()=>{const n=r(8),o=[r(8),r(8)];for(let i=1;i<n;i++)o.push(cl(o[o.length-2]+sg(),0,255),cl(o[o.length-1]+sg(),0,255));return o},txt=m=>{const n=r(9),b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=r(8);return new TextDecoder().decode(b).slice(0,m)};
+ try{if(r(3)!==1)return null;const nc=r(2)+1,k=ix(3,DR.length),b=ix(2,BX.length),c=[];
+  for(let i=0;i<nc;i++){const d=ix(3,DO.length),sh=ix(4,SH.length),no=r(7),o=[];for(let j=0;j<no;j++){const t=r(2);if(t===0){const i=ix(3,IC.length),c=ix(4,CO.length);o.push({k:0,i,c,p:pts()})}else if(t===1){const c=ix(4,CO.length);o.push({k:1,c,p:pts()})}else if(t===2){const g=ix(3,GN.length);o.push({k:2,t:g,p:pts()})}else{const g=ix(4,TP.length);o.push({k:3,t:g,x:r(8),y:r(8),r:r(4)})}}c.push({d,s:sh,o})}
+  return{c,k,b,to:txt(30),fr:txt(30),no:txt(120)}}catch(e){return null}}
+
+/* ================= PHẾT TỰ ĐỘNG VÀ MẪU ================= */
+function rows(sh,i,c){const D=sdf(sh,G),o=[];let a=-1,b=0;for(let y=0;y<G;y++)for(let x=0;x<G;x+=2)if(D[y*G+x]>9){if(a<0)a=y;b=y}
+ const m=Math.max(1,Math.ceil((b-a-34)/42)+1),r=rng(sh*13+i*7+c);let dir=1;
+ for(let k=0;k<m;k++){const y=m===1?(a+b)/2:a+15+(b-a-30)*k/(m-1),yy=Math.round(y);let x0=-1;const sp=[];for(let x=0;x<=G;x++){const inn=x<G&&D[yy*G+x]>7;if(inn&&x0<0)x0=x;if(!inn&&x0>=0){if(x-x0>14)sp.push([x0+6,x-6]);x0=-1}}
+  if(dir<0)sp.reverse();for(const[p,q]of sp){const n=Math.max(1,Math.round((q-p)/8)),pt=[],ph=r()*6;for(let j=0;j<=n;j++){const t=dir>0?j/n:1-j/n;pt.push(Math.round(p+(q-p)*t),Math.round(y+Math.sin(ph+t*4)*3))}o.push({k:0,i,c,p:pt})}
+  dir=-dir}return o}
+const T=(id,x,y,r=8)=>({k:3,t:TP.findIndex(t=>t.id===id),x:Math.round(x*2.56),y:Math.round(y*2.56),r});
+const PI=(c,...p)=>({k:1,c,p:p.map(v=>Math.round(v*2.56))});
+const SP=(id,...p)=>({k:2,t:GN.findIndex(t=>t.id===id),p:p.map(v=>Math.round(v*2.56))});
+const DB=(i,c,...p)=>({k:0,i,c,p:p.map(v=>Math.round(v*2.56))});
+const arc=(cx,cy,r,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]}).flat();
+const PRE=[
+ {nm:'Tim dâu',f:()=>({d:0,s:1,o:[...rows(1,0,1),SP('com',30,34,68,30,50,62),T('dau',36,40,1),T('dau',64,42,15),T('dau',50,66,8),T('ngoc',50,36),T('ngoc',25,52),T('ngoc',75,52),T('ngoc',42,56),T('ngoc',58,56),T('ngoc',50,82)]})},
+ {nm:'Gấu cacao',f:()=>({d:2,s:4,o:[...rows(4,0,10),DB(0,0,45,65,55,65),DB(0,0,55,66,45,66),T('mat',35,47,4),T('mat',65,47,4),T('chip',50,59,0),PI(11,...arc(50,63,7.500,30,150,7)),T('tim',24,61,1),T('tim',76,61,1),T('no',50,22,0)]})},
+ {nm:'Người gừng',f:()=>({d:2,s:6,o:[PI(0,...arc(50,24,7.500,25,155,6)),T('mat',44.500,19,8),T('mat',55.500,19,8),PI(0,20,40,22,45,20,49,22,52),PI(0,80,40,78,45,80,49,78,52),PI(0,24,78,29,80,32,84,38,84),PI(0,76,78,71,80,68,84,62,84),T('kd',50,44,0),T('kd',50,54,3),T('kd',50,64,1)]})},
+ {nm:'Cây thông',f:()=>({d:3,s:7,o:[...rows(7,0,5),PI(0,38,37,44,40,52,40,61,35),PI(0,31,57,41,61,54,60,68,53),PI(0,24,76,38,80,56,79,76,72),T('kd',46,47,0),T('kd',57,49,1),T('kd',38,69,2),T('kd',52,70,4),T('kd',65,65,0),T('tim',50,15,0),SP('duong',40,30,58,58,36,74,64,76)]})},
+ {nm:'Sao lấp lánh',f:()=>({d:0,s:2,o:[...rows(2,1,7),PI(0,...Array.from({length:11},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?16:31;return[50+r*Math.cos(a),53+r*Math.sin(a)]}).flat()),SP('duong',50,30,38,50,62,50,50,62),T('ngoc',50,53),T('ngoc',50,24),T('ngoc',76,44),T('ngoc',24,44),T('ngoc',34,76),T('ngoc',66,76)]})},
+ {nm:'Hoa mứt dâu',f:()=>({d:4,s:3,o:[...rows(3,4,0),...Array.from({length:8},(_,i)=>{const a=i*TAU/8;return T('hn',50+17*Math.cos(a),50+17*Math.sin(a),i*2)}),T('vq',50,50,0)]})},
+ {nm:'Mèo sữa',f:()=>({d:1,s:5,o:[...rows(5,2,0),T('mat',36,52,4),T('mat',64,52,4),T('tim',50,61,1),PI(11,...arc(50,65,7,30,150,7)),PI(11,17,58,29,61),PI(11,17,67,29,66),PI(11,83,58,71,61),PI(11,83,67,71,66)]})},
+];
+
+/* ================= ÂM THANH ================= */
+let sound=true,ac=null,hiss=null;try{sound=localStorage.getItem('banhquy-sound')!=='0'}catch(e){}
+const actx=()=>{if(!sound)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
+function tone(f,t0,d,type,vol){const a=actx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const nbuf=(a,d)=>{const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),h=b.getChannelData(0);for(let i=0;i<h.length;i++)h[i]=Math.random()*2-1;return b};
+function noise(d,f0,f1,vol,t0=0){const a=actx();if(!a)return;const t=a.currentTime+t0,n=a.createBufferSource();n.buffer=nbuf(a,d);const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(fl).connect(g).connect(a.destination);n.start(t)}
+function smear(v){if(!v&&!hiss)return;const a=actx();if(!a)return;if(!hiss){const n=a.createBufferSource();n.buffer=nbuf(a,1.5);n.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=720;const g=a.createGain();g.gain.value=0;n.connect(f).connect(g).connect(a.destination);n.start();hiss=g}hiss.gain.setTargetAtTime(v,a.currentTime,v?.04:.09)}
+const SND={add:()=>{noise(.07,500,200,.3);tone(170,0,.1,'sine',.14)},pick:()=>tone(620,0,.12,'sine',.08),shake:()=>noise(.06,5200,7600,.13),
+ bite:()=>{for(let i=0;i<4;i++)noise(.05+Math.random()*.05,1500+Math.random()*1700,600,.4,i*.055)},
+ lid:()=>{noise(.35,900,2600,.12);[523,1046,1568,2093].forEach((f,i)=>tone(f,.05+i*.03,.9-i*.12,'sine',.07))},
+ sip:()=>{noise(.22,700,1500,.16);noise(.18,600,1300,.12,.2)}};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>';
+function paintSound(){document.querySelectorAll('.snd').forEach(b=>{b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',sound?'Tắt âm thanh':'Bật âm thanh');b.innerHTML=SPK+(sound?'<path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>'})}
+
+/* ================= DỤNG CỤ TRÊN TAY ================= */
+$('tdefs').innerHTML='<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafcff"/><stop offset=".5" stop-color="#b9c2ce"/><stop offset="1" stop-color="#8791a0"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7b67a"/><stop offset=".5" stop-color="#c4894c"/><stop offset="1" stop-color="#8d5a2b"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".4" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>';
+const KNIFE='M-10-3.500H14V3.500H-10A3.500 3.500 0 0 1-10-3.500Z M14-1.200H19V1.200H14Z M19-2.300H42A2.800 2.800 0 0 1 42 3.300H19Z';
+function toolArt(t){const ic=IC[ui.ic],k=css(t==='knife'&&ic.c||CO[ui.co].c);
+ if(t==='knife')return`<path d="${KNIFE}" fill="#0a1230" opacity=".26" transform="translate(2.200 1.200)"/><path d="M14-1.100H20V1.100H14Z" fill="#8791a0"/><path d="M-10-3.500H14V3.500H-10A3.500 3.500 0 0 1-10-3.500Z" fill="url(#gs)"/><path d="M19-2.200H43A2.500 2.500 0 0 1 43 2.800H19Z" fill="url(#gw)"/><path d="M19-2.300H22V2.900H19Z" fill="#d9dee6"/><circle cx="40" cy=".3" r=".8" fill="#6b421e"/><path d="M-11.500-2.500C-8-4.600-4-3.600 0-4.300 4-4.800 8-3.700 9.500-1.800 10.800.4 8 2.600 4 3.200-1 4-6 4.300-10 3.300-13.800 2-13.800-1-11.500-2.500Z" fill="${k}"/><path d="M-10.500-1C-6-2.400-1-2 7-2.300M-11 1C-6 0-1 .4 8 .1M-9 2.500C-5 1.900 0 2.200 5 1.800" stroke="#fff" stroke-opacity=".45" stroke-width=".5" fill="none" stroke-linecap="round"/><path d="M-9.500 0C-5-1-1-.8 8-1.100M-10 2C-6 1.300-1 1.500 6 1.100" stroke="#000" stroke-opacity=".12" stroke-width=".5" fill="none" stroke-linecap="round"/>`;
+ if(t==='pipe'){const bag='M-2.600-8C-6-17-9.500-25-7.500-33Q0-38 7.500-33C9.500-25 6-17 2.600-8Z';return`<path d="${bag}" fill="#0a1230" opacity=".2" transform="translate(4 5)"/><path d="M-1 0H1L3-9H-3Z" fill="url(#gs)"/><path d="${bag}" fill="${k}"/><path d="${bag}" fill="url(#gb)"/><path d="M-7.500-33Q0-38 7.500-33L4.500-37.500 7-43Q0-46-7-43L-4.500-37.500Z" fill="#f2ede6"/><path d="M-4-37.500Q0-39.500 4-37.500" stroke="#c9473f" stroke-width="1.200" fill="none"/>`}
+ const g=GN[ui.gn],r=rng(3);let d='';for(let i=0;i<34;i++)d+=`<circle cx="${(-3.800+r()*7.600).toFixed(1)}" cy="${(1+r()*10.500).toFixed(1)}" r=".85" fill="${g.c[i%g.c.length]}"/>`;
+ return`<g transform="translate(6.500 -11) rotate(215)"><rect x="-5" y="-1" width="10" height="15.500" rx="2" fill="#dfeaf8" opacity=".75"/>${d}<rect x="-5" y="-1" width="10" height="15.500" rx="2" fill="url(#gb)" opacity=".6"/><rect x="-5.600" y="-4.200" width="11.200" height="4.400" rx="1.200" fill="#cf2540"/><rect x="-5.600" y="-4.200" width="11.200" height="1.300" rx=".6" fill="#fff" opacity=".35"/></g>`}
+const TOOLR={knife:52,pipe:32,shake:0};let tilt=0;
+function placeTool(x,y,rest){const g=$('toolG');if(!ui.tool){g.innerHTML='';return}g.classList.toggle('rest',!!rest);const nar=innerWidth<861;
+ if(rest){x=ui.tool==='shake'?nar?80:88:nar?97:103;y=ui.tool==='shake'?40:ui.tool==='pipe'?72:44;tilt=0}
+ const a=rest?(ui.tool==='knife'?90:ui.tool==='pipe'?10:0):TOOLR[ui.tool]+tilt;g.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(1)}deg)`}
+
+/* ================= TRANG LÀM BÁNH ================= */
+const DK='banhquy-draft-v1',HOME='lam-banh';
+let N=innerWidth<861?560:720,B=null,cur=0,SF=null,hist=[],justMade='';
+const ui={tool:'knife',ic:0,co:1,gn:0,busy:false};
+const A=$('cA').getContext('2d'),C2=$('cB').getContext('2d'),F=$('cF').getContext('2d');
+let tt=0;function toast(m){const t=$('toast'),r=$('made').getBoundingClientRect();t.textContent=m;t.style.top=r.height&&r.bottom>0?r.bottom+8+'px':'';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+const ck=()=>B.c[cur];
+const snap=()=>{hist.push({c:B.c.map(x=>({...x,o:[...x.o]})),cur});if(hist.length>80)hist.shift()};
+const room=()=>{if(ck().o.length<118)return true;toast('Chiếc này đầy ắp rồi. Hoàn tác bớt hoặc làm thêm chiếc nữa nhé.');return false};
+function drawB(skip){C2.clearRect(0,0,N,N);items(SF,C2,skip)}
+function rebuild(){fx.length=0;F.clearRect(0,0,N,N);SF=newSurf(N,ck().d,ck().s);ck().o.forEach(o=>apply(SF,o));shade(SF,A);drawB()}
+/* hạt rơi và topping nảy nhẹ khi đáp xuống */
+const fx=[];let raf=0;
+function tick(t){raf=0;F.clearRect(0,0,N,N);let pop=false;for(let i=fx.length-1;i>=0;i--){const p=fx[i],k=(t-p.t0)/p.d;if(p.top){p.top.z=k>=1?1:1+.7*(1-k)**2*Math.cos(k*7);pop=true;if(k>=1)fx.splice(i,1);continue}
+  if(k<0)continue;if(k<1){const e=k*k,q={...p.q,x:p.q.x+3*(1-k),y:p.q.y-13*(1-e),a:p.q.a+k*5};grain(F,q,N/100)}
+  else if(p.ok){SF.it.push(p.q);if(!pop)grain(C2,p.q,N/100);fx.splice(i,1)}
+  else{const m=(k-1)*1.6;if(m>=1){fx.splice(i,1);continue}F.globalAlpha=1-m;grain(F,{...p.q,x:p.q.x+p.vx*m*9,y:p.q.y+m*6-Math.sin(m*Math.PI)*3,a:p.q.a+m*6},N/100);F.globalAlpha=1}}
+ if(pop)drawB(drag&&drag.op);if(fx.length)go()}
+const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function flush(){for(const p of fx)if(p.top)p.top.z=1;else if(p.ok)SF.it.push(p.q);fx.length=0;F.clearRect(0,0,N,N);drawB()}
+function shakeAt(op,x,y){op.p.push(x,y);let ok=0;const now=performance.now(),i=op.p.length-2;grains(op,i).forEach((q,j)=>{const s=sticky(SF,q);if(s)ok++;if(calm.matches){if(s){SF.it.push(q);grain(C2,q,N/100)}}else fx.push({q,ok:s,t0:now+j*22,d:230,vx:Math.sign(Math.random()-.5)*(.5+Math.random())})});SND.shake();if(!calm.matches)go();return ok}
+
+let live=null,drag=null,shk=null,last=null;const board=$('board');
+const at=e=>{const r=$('cA').getBoundingClientRect();return[(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]};
+const gi=v=>cl(Math.floor(v*2.56),0,255);
+function paint(st){const b=st.box;if(!b)return;const m=Math.round(.035*N);shade(SF,A,b[0]-3,b[1]-3,b[2]+m,b[3]+m);st.box=null}
+function startStroke(x,y){const op={k:ui.tool==='pipe'?1:0,i:ui.ic,c:ui.co,p:[gi(x),gi(y)]};if(op.k)delete op.i;const n0=SF.it.length;live=begin(SF,op);live.n0=n0;add(live,op.p[0],op.p[1])}
+function moveStroke(x,y){const p=live.op.p,sp=live.pipe?5:8;let gx=x*2.56,gy=y*2.56;for(let i=0;i<60;i++){const lx=p[p.length-2],ly=p[p.length-1],d=Math.hypot(gx-lx,gy-ly);if(d<sp)break;const nx=cl(Math.round(lx+(gx-lx)/d*sp),0,255),ny=cl(Math.round(ly+(gy-ly)/d*sp),0,255);if(nx===lx&&ny===ly)break;const n0=SF.it.length;p.push(nx,ny);add(live,nx,ny);if(SF.it.length!==n0)live.swept=1;if(p.length>=480){endStroke(false);startStroke(x,y);return}}
+ paint(live);if(live.swept){drawB();live.swept=0}}
+function endStroke(done=true){if(!live)return;const st=live;live=null;finish(st);paint(st);smear(0);if(st.hit){snap();ck().o.push(st.op)}if(done&&st.hit)after();return st}
+function after(){thumb(cur);sync()}
+board.addEventListener('pointerdown',e=>{if(e.button||ui.busy)return;const[x,y]=at(e);
+ if(ui.tool){if(!room())return;e.preventDefault();try{board.setPointerCapture(e.pointerId)}catch(_){}last=[x,y,performance.now()];placeTool(x,y);
+  if(ui.tool==='shake'){shk={op:{k:2,t:ui.gn,p:[]},ok:0};shk.ok+=shakeAt(shk.op,gi(x),gi(y))}else{flush();startStroke(x,y)}}
+ else{const o=ck().o;for(let i=o.length-1;i>=0;i--){const t=o[i];if(t.k===3&&Math.hypot(t.x/2.56-x,t.y/2.56-y)<TP[t.t].r+1.5){e.preventDefault();flush();try{board.setPointerCapture(e.pointerId)}catch(_){}drag={i,op:{...t},dx:t.x/2.56-x,dy:t.y/2.56-y,h0:{c:B.c.map(c=>({...c,o:[...c.o]})),cur}};o[i]=drag.op;SF.it.forEach(q=>{if(q.k&&q.op===t)q.op=drag.op});board.classList.add('drag');SND.pick();return}}
+  toast(o.some(t=>t.k===3)?'Chạm đúng vào topping để kéo nó đi chỗ khác.':'Chọn kem, cốm hoặc topping trước nhé.')}});
+board.addEventListener('pointermove',e=>{const[x,y]=at(e);
+ if(drag){const D=drag.op;D.x=gi(x+drag.dx);D.y=gi(y+drag.dy);const out=SF.SD[cl(Math.round((D.y+.5)*N/G),0,N-1)*N+cl(Math.round((D.x+.5)*N/G),0,N-1)]<-.03*N;drag.out=out;C2.clearRect(0,0,N,N);items(SF,C2,D);C2.globalAlpha=out?.45:1;drawTop(C2,D,N/100,1.15);C2.globalAlpha=1;return}
+ if(!ui.tool||ui.busy)return;if(e.pointerType!=='mouse'&&!live&&!shk)return;
+ if(last&&(live||shk)){const v=Math.hypot(x-last[0],y-last[1]);tilt+=(cl((x-last[0])*2.2,-14,14)-tilt)*.18;if(live)smear(cl(v*.05,0,live.pipe?.05:.16))}
+ last=[x,y];
+ if(live)moveStroke(x,y);
+ if(shk){const p=shk.op.p,lx=p[p.length-2],ly=p[p.length-1],gx=gi(x),gy=gi(y);let d=Math.hypot(gx-lx,gy-ly);if(d>=15&&p.length<240){const k=Math.ceil(d/30);for(let i=1;i<=k;i++)shk.ok+=shakeAt(shk.op,Math.round(lx+(gx-lx)*i/k),Math.round(ly+(gy-ly)*i/k));tilt=tilt>0?-7:7}}
+ placeTool(x,y)});
+function up(e){if(drag){const d=drag;drag=null;board.classList.remove('drag');hist.push(d.h0);if(d.out){ck().o.splice(d.i,1);SF.it=SF.it.filter(q=>q.op!==d.op);toast('Đã gỡ khỏi bánh.')}else SND.add();drawB();after();return}
+ if(shk){const s=shk;shk=null;if(s.ok){snap();ck().o.push(s.op);after()}else toast('Cốm lăn mất rồi. Phết kem trước cho cốm bám nhé.')}
+ if(live){const st=endStroke();if(st&&!st.hit)toast('Kéo dao lên mặt bánh nhé.')}
+ if(e&&e.pointerType!=='mouse')placeTool(0,0,true)}
+board.addEventListener('pointerup',up);board.addEventListener('pointercancel',up);
+board.addEventListener('pointerleave',()=>{if(!live&&!drag&&!shk&&!ui.busy)placeTool(0,0,true)});
+
+function autoSpread(){if(ui.busy||!room())return;if(ui.tool!=='knife'){ui.tool='knife';paintTool()}flush();const q=rows(ck().s,ui.ic,ui.co);if(ck().o.length+q.length>118){room();return}snap();ui.busy=true;
+ let st=null,i=0,j=0;const end=()=>{ui.busy=false;smear(0);placeTool(0,0,true);after()};
+ if(calm.matches){q.forEach(o=>{apply(SF,o);ck().o.push(o)});shade(SF,A);drawB();end();return}
+ smear(.12);let was=performance.now();const run=now=>{if(!ui.busy)return;const m=cl(Math.round((now-was)/8),1,14);was=now;for(let n=0;n<m&&i<q.length;n++){const p=q[i].p;if(!st){st=begin(SF,q[i]);j=0}const n0=SF.it.length;add(st,p[j],p[j+1]);if(SF.it.length!==n0)st.swept=1;tilt=i%2?-10:10;placeTool(p[j]/2.56,p[j+1]/2.56);j+=2;if(j>=p.length){finish(st);ck().o.push(q[i]);if(st.swept)drawB();paint(st);st=null;i++;continue}paint(st)}i<q.length?requestAnimationFrame(run):end()};requestAnimationFrame(run)}
+function autoShake(){const op={k:2,t:ui.gn,p:[]},pts=[];for(let y=20;y<236;y+=6)for(let x=20;x<236;x+=6)if(SF.H[Math.round(y*N/G)*N+Math.round(x*N/G)]>.006*N)pts.push([x,y]);if(!pts.length){toast('Phết kem trước cho cốm bám nhé.');return}if(!room())return;
+ let ok=0;for(let i=0;i<9;i++){let best=null,bd=-1;for(let k=0;k<14;k++){const c=pts[Math.floor(Math.random()*pts.length)];let d=1e9;for(let m=0;m<op.p.length;m+=2)d=Math.min(d,Math.hypot(c[0]-op.p[m],c[1]-op.p[m+1]));if(d>bd){bd=d;best=c}}op.p.push(...best)}
+ const s=op.p;/* mỗi điểm một nét riêng vì link chỉ ghi bước ngắn */
+ snap();for(let i=0;i<s.length;i+=2){const o={k:2,t:ui.gn,p:[]};ok+=shakeAt(o,s[i],s[i+1]);if(ck().o.length<118)ck().o.push(o)}after()}
+function addTop(t){if(!room())return;flush();const T0=TP[t],n=ck().o.filter(o=>o.k===3);let best=null,bd=-1;for(let k=0;k<60;k++){const x=16+Math.random()*224,y=16+Math.random()*224,s=SF.SD[Math.round(y*N/G)*N+Math.round(x*N/G)]/N*100;if(s<T0.r*.75+1.5&&s<9)continue;const h=SF.H[Math.round(y*N/G)*N+Math.round(x*N/G)]>.004*N?1:0;let d=60;for(const o of n)d=Math.min(d,Math.hypot(o.x-x,o.y-y)-TP[o.t].r*2.56);d+=h*18;if(d>bd){bd=d;best=[x,y]}}
+ best=best||[128,128];const op={k:3,t,x:Math.round(best[0]),y:Math.round(best[1]),r:Math.floor(Math.random()*16)};snap();ck().o.push(op);const it={k:1,op,z:1};SF.it.push(it);if(ui.tool){ui.tool=null;paintTool()}SND.add();if(!calm.matches){fx.push({top:it,t0:performance.now(),d:320});go()}else drawB();after()}
+function lessTop(t){const o=ck().o;for(let i=o.length-1;i>=0;i--)if(o[i].k===3&&o[i].t===t){snap();flush();const x=o[i];o.splice(i,1);SF.it=SF.it.filter(q=>q.op!==x);drawB();after();return}}
+
+/* ---------- vẽ giao diện ---------- */
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1),uc=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function icName(op){const ic=IC[op.i];return ic.lb+(ic.c||op.c===0?'':' '+lc(CO[op.c].n))}
+function parts(c){const u=a=>[...new Set(a)],o=c.o;return{sp:u(o.filter(x=>x.k===0).map(icName)),pi:u(o.filter(x=>x.k===1).map(x=>lc(CO[x.c].n))),gr:u(o.filter(x=>x.k===2).map(x=>lc(GN[x.t].n))),tp:Object.entries(o.filter(x=>x.k===3).reduce((m,x)=>(m[x.t]=(m[x.t]||0)+1,m),{}))}}
+const cname=c=>`${lc(SH[c.s].n)} ${lc(DO[c.d].n)}`;
+function desc(c){const p=parts(c);let t=`bánh ${cname(c)}`;if(p.sp.length)t+=`, phết ${p.sp.join(' và ')}`;if(p.pi.length)t+=`, vẽ kem ${p.pi.join(', ')}`;if(p.gr.length)t+=`, rắc ${p.gr.join(', ')}`;if(p.tp.length)t+=`, thêm ${p.tp.map(([i,n])=>`${n} ${TP[i].one}`).join(', ')}`;return t}
+function thumb(i){const el=document.querySelector(`.th[data-v="${i}"] canvas`);if(!el)return;const c=el.getContext('2d');c.clearRect(0,0,110,110);c.drawImage(compose(B.c[i],110),0,0)}
+function paintTray(){$('tray').innerHTML=B.c.map((c,i)=>`<button type="button" class="th" data-a="pick" data-v="${i}" aria-current="${i===cur}" aria-label="Chiếc ${i+1}"><canvas width="110" height="110"></canvas></button>`).join('')+(B.c.length<4?'<button type="button" class="th plus" data-a="more" aria-label="Thêm một chiếc bánh">+</button>':'');B.c.forEach((_,i)=>thumb(i))}
+function smearIcons(){document.querySelectorAll('#icT canvas').forEach((el,i)=>{const S=newSurf(150),p=[];for(let x=52;x<=204;x+=8)p.push(x,Math.round(128+Math.sin(x/26)*4));apply(S,{k:0,i,c:ui.co,p});const cv=canvas(150);shade(S,cv.getContext('2d'));const c=el.getContext('2d');c.clearRect(0,0,184,80);c.drawImage(cv,10,47,130,56.5,0,0,184,80)})}
+const tile=(a,v,art,n,note)=>`<button type="button" class="tile" data-a="${a}" data-v="${v}" aria-pressed="false">${art}<b>${n}</b>${note?`<small>${note}</small>`:''}</button>`;
+const press=(a,fn)=>document.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.setAttribute('aria-pressed',String(fn(b.dataset.v))));
+function buildStatic(){
+ $('presets').innerHTML=PRE.map((p,i)=>`<button type="button" class="chip" data-a="preset" data-v="${i}">${p.nm}</button>`).join('');
+ const cv=(w,h,k)=>`<canvas width="${w}" height="${h}" class="${k||''}"></canvas>`;
+ $('doT').innerHTML=DO.map((x,i)=>tile('dough',i,cv(120,120),x.n)).join('');$('shT').innerHTML=SH.map((x,i)=>tile('shape',i,cv(120,120),x.n)).join('');
+ document.querySelectorAll('#doT canvas').forEach((el,i)=>el.getContext('2d').drawImage(compose({d:i,s:0,o:[]},120),0,0));
+ document.querySelectorAll('#shT canvas').forEach((el,i)=>el.getContext('2d').drawImage(compose({d:0,s:i,o:[]},120),0,0));
+ $('icT').innerHTML=IC.map((x,i)=>tile('icing',i,cv(184,80,'sm'),x.n,x.note)).join('');
+ $('coT').innerHTML=CO.map((x,i)=>`<button type="button" class="swb" data-a="color" data-v="${i}" style="--c:${x.h}" aria-pressed="false" aria-label="${x.n}" title="${x.n}"><i></i></button>`).join('');
+ $('gnT').innerHTML=GN.map((x,i)=>tile('grain',i,cv(100,100,'tp'),x.n)).join('');
+ document.querySelectorAll('#gnT canvas').forEach((el,i)=>{const c=el.getContext('2d'),r=rng(i+2);for(let j=0;j<26;j++)grain(c,{t:i,x:3+r()*19,y:3+r()*19,a:r()*Math.PI,c:Math.floor(r()*GN[i].c.length),z:1},4)});
+ $('tpT').innerHTML=TP.map((x,i)=>`<div class="tw">${tile('top',i,cv(100,100,'tp'),x.n)}<span class="num" hidden></span><button type="button" class="mn" data-a="less" data-v="${i}" aria-label="Bớt một ${x.one}" hidden><i>−</i></button></div>`).join('');
+ document.querySelectorAll('#tpT canvas').forEach((el,i)=>{const c=el.getContext('2d'),u=Math.min(9,42/TP[i].r);drawTop(c,{t:i,x:50/u*2.56-.5,y:48/u*2.56-.5,r:TP[i].up?8:0},u)});
+ $('bxT').innerHTML=BX.map((x,i)=>tile('box',i,lidSvg(i,''),x.n)).join('');
+ $('drT').innerHTML=DR.map((x,i)=>tile('drink',i,i?mugSvg(i,0):'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 20h14" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" opacity=".45"/></svg>',x.n)).join('');
+ paintSound()}
+function paintTool(){$('toolG').innerHTML=ui.tool?toolArt(ui.tool):'';board.classList.toggle('using',!!ui.tool);placeTool(0,0,true);
+ press('tool',v=>v===ui.tool);press('icing',v=>ui.tool==='knife'&&+v===ui.ic);press('color',v=>+v===ui.co);press('grain',v=>ui.tool==='shake'&&+v===ui.gn);
+ $('coT').classList.toggle('off',ui.tool!=='pipe'&&!!IC[ui.ic].c);
+ $('toolHint').textContent=ui.tool==='pipe'?'Túi bắt kem ra nét nhỏ: viền, chấm bi, vẽ mặt hay viết chữ đều được.':'Dao xúc một lần được một lượng kem. Phết dài thì kem mỏng dần, nhấc dao lên là đầy lại.';hintLine()}
+function hintLine(){const o=ck().o,L=[];let t;
+ if(ui.tool==='knife'){t=`kéo dao trên mặt bánh để phết ${IC[ui.ic].lb}`;L.push(['auto','phết giúp mình'],['down','cất dao'])}
+ else if(ui.tool==='pipe'){t='kéo để vẽ viền, chấm bi hay viết chữ';L.push(['down','cất túi kem'])}
+ else if(ui.tool==='shake'){t=`kéo lọ trên bánh để rắc ${lc(GN[ui.gn].n)}`;L.push(['autoshake','rắc giúp mình'],['down','cất lọ'])}
+ else t=o.some(x=>x.k===3)?'kéo topping để dời chỗ, kéo ra ngoài bánh để gỡ':'chọn kem hoặc topping để làm tiếp';
+ if(hist.length)L.push(['undo','hoàn tác']);if(B.c.length>1)L.push(['drop','bỏ chiếc này']);
+ $('cap').textContent=t;$('mlinks').innerHTML=L.map(([a,x])=>`<button type="button" data-a="${a}">${x}</button>`).join('')}
+function cover(){let a=0,b=0;const st=Math.max(4,N/90|0);for(let y=0;y<N;y+=st)for(let x=0;x<N;x+=st){const i=y*N+x;if(SF.SD[i]>.03*N){a++;if(SF.H[i]>.003*N)b++}}return a?Math.round(b/a*100):0}
+function save(){try{localStorage.setItem(DK,pack(B))}catch(e){}}
+function sync(){const c=ck(),cnt=c.o.reduce((m,x)=>(x.k===3&&(m[x.t]=(m[x.t]||0)+1),m),{}),nt=Object.values(cnt).reduce((a,b)=>a+b,0);
+ press('dough',v=>+v===c.d);press('shape',v=>+v===c.s);press('box',v=>+v===B.b);press('drink',v=>+v===B.k);
+ document.querySelectorAll('#tpT .tw').forEach((w,i)=>{const n=cnt[i]||0,b=w.querySelector('.num');b.hidden=!n;b.textContent=n;w.querySelector('.mn').hidden=!n;w.querySelector('.tile').setAttribute('aria-pressed',String(!!n))});
+ $('sum1').textContent=`${SH[c.s].n}, ${lc(DO[c.d].n)}`;const cv=cover();$('sum2').textContent=cv?`đã phủ ${cv}%`:'chưa có kem';$('sum3').textContent=nt?`${nt} cái`:'';$('sum4').textContent=BX[B.b].n;$('sum5').textContent=B.to?'cho '+B.to:'';
+ $('info').textContent=`${B.c.length} chiếc trong hộp${B.c.length<4?', còn chỗ cho '+(4-B.c.length):', đầy hộp'}`;$('undoB').disabled=!hist.length;
+ board.setAttribute('aria-label','Đang làm: '+desc(c));hintLine();save()}
+function fillInputs(){$('toName').value=B.to;$('fromName').value=B.fr;$('noteT').value=B.no;$('noteC').textContent=`${B.no.length}/120`}
+function all(){rebuild();paintTray();paintTool();sync()}
+
+/* ================= HỘP QUÀ ================= */
+function lidSvg(b,name){const[c,d,l]=BX[b].c,g='#ffdf8f';let m='';for(let i=0;i<12;i++){const a=i*30,k=i%4;m+=`<g transform="rotate(${a} 200 200) translate(200 48)" fill="none" stroke="${g}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round">${k===0?'<circle r="15"/><circle r="5"/>':k===1?'<path d="M0 14C-9 7-15 1-13-6-11-13-3-13 0-7 3-13 11-13 13-6 15 1 9 7 0 14Z"/>':k===2?'<path d="M-12 9C-20-6-6-16 0-2 6-16 20-6 12 9M-12 9C-4 13 6 4 0-2M12 9C4 13-6 4 0-2"/>':'<path d="M0-15L4.500-5 15-4.500 7 2.500 9.500 13 0 7-9.500 13-7 2.500-15-4.500-4.500-5Z"/>'}</g>`}
+ const n=name?'cho '+name:'',fs=Math.min(46,410/Math.max(5,n.length)*1.05),id='l'+b+(name?'n':'');
+ return`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${l}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><circle cx="200" cy="200" r="198" fill="${d}"/><circle cx="200" cy="200" r="192" fill="url(#${id})"/><circle cx="200" cy="200" r="181" fill="none" stroke="${g}" stroke-width="3"/><circle cx="200" cy="200" r="121" fill="none" stroke="${g}" stroke-width="3"/><circle cx="200" cy="200" r="113" fill="${d}" opacity=".45"/>${m}${name?`<ellipse cx="200" cy="200" rx="106" ry="72" fill="#fff8e6"/><ellipse cx="200" cy="200" rx="99" ry="65" fill="none" stroke="${c}" stroke-width="2"/><text x="200" y="190" text-anchor="middle" font-family="'Paytone One','Be Vietnam Pro',sans-serif" font-size="34" fill="${d}">Bánh quy</text><text x="200" y="230" text-anchor="middle" font-family="'Patrick Hand',cursive" font-size="${Math.min(34,fs*.86).toFixed(1)}" fill="#3a2c3c">${esc(n)}</text>`:`<path d="M200 262C158 230 132 206 140 172 147 144 186 144 200 172 214 144 253 144 260 172 268 206 242 230 200 262Z" fill="${g}"/>`}<path d="M44 150A164 164 0 0 1 150 44" stroke="#fff" stroke-opacity=".5" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M36 182A166 166 0 0 1 38 172" stroke="#fff" stroke-opacity=".5" stroke-width="9" fill="none" stroke-linecap="round"/></svg>`}
+const POS={1:[[200,200,330]],2:[[130,142,200],[270,258,200]],3:[[200,111,186],[120,248,186],[280,248,186]],4:[[127,127,168],[273,127,168],[127,273,168],[273,273,168]]};
+function tinSvg(b,n){const[c,d,l]=BX[b].c;let cups='';for(const[x,y,w]of POS[n]){const r=w*.468;let p='';for(let i=0;i<=72;i++){const a=i*TAU/72,q=r+(i%2?-2.500:2.500);p+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}let f='';for(let i=0;i<36;i++){const a=i*TAU/36;f+=`M${(x+r*.8*Math.cos(a)).toFixed(1)} ${(y+r*.8*Math.sin(a)).toFixed(1)}L${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)}`}cups+=`<path d="${p}Z" fill="#fffdf7" stroke="#dccfb8" stroke-width="1"/><path d="${f}" stroke="#d8cab0" stroke-width="1.500"/><circle cx="${x}" cy="${y}" r="${(r*.8).toFixed(1)}" fill="#f4ead6"/>`}
+ return`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="tm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".3" stop-color="#cfa964"/><stop offset=".6" stop-color="#f3dda9"/><stop offset="1" stop-color="#a67c38"/></linearGradient><radialGradient id="ti"><stop offset=".7" stop-color="#e9dcc1"/><stop offset="1" stop-color="#b79f76"/></radialGradient></defs><ellipse cx="208" cy="216" rx="198" ry="196" fill="#1a1636" opacity=".22"/><circle cx="200" cy="200" r="197" fill="${d}"/><circle cx="200" cy="200" r="195" fill="${c}"/><circle cx="200" cy="200" r="190" fill="url(#tm)"/><circle cx="200" cy="200" r="181" fill="url(#ti)"/>${cups}</svg>`}
+function mugSvg(k,sip){const d=DR[k],lv=[1,.86,.66,0][Math.min(3,sip)],r=41*lv;let g=`<ellipse cx="88" cy="92" rx="66" ry="62" fill="#1a1636" opacity=".2"/><path d="M122 62H146A13 13 0 0 1 146 100H122" fill="none" stroke="#e6e9ef" stroke-width="13"/><path d="M122 58H146" stroke="#fff" stroke-width="4" opacity=".8"/><circle cx="80" cy="80" r="56" fill="#e9ecf2"/><circle cx="80" cy="80" r="54" fill="#fbfcfe"/><circle cx="80" cy="80" r="47" fill="#c3cad6"/><circle cx="82" cy="83" r="44" fill="#dfe4ec"/>`;
+ if(lv){g+=`<circle cx="82" cy="83" r="${r.toFixed(1)}" fill="${d.l2}"/><circle cx="81.500" cy="82" r="${(r-2.500).toFixed(1)}" fill="${d.l}"/><path d="M${81-r*.62} ${82-r*.45}A${(r*.78).toFixed(1)} ${(r*.78).toFixed(1)} 0 0 1 ${81+r*.05} ${82-r*.77}" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if(d.mm)g+=[[-14,-6,8],[6,-15,-14],[10,8,20],[-7,13,-6]].slice(0,4-sip).map(([x,y,a])=>`<rect x="${74+x}" y="${75+y}" width="14" height="14" rx="4.500" fill="#fffaf6" stroke="#e2d3cf" transform="rotate(${a} ${81+x} ${82+y})"/>`).join('');
+  if(d.le)g+=`<g transform="translate(86 88) scale(${(lv*.95).toFixed(2)}) rotate(20)"><circle r="17" fill="#ffc987"/><circle r="14" fill="#ff9a4d"/><path d="M0-13V13M-13 0H13M-9-9L9 9M9-9L-9 9" stroke="#ffd9a8" stroke-width="2"/></g>`}
+ return`<svg viewBox="10 10 160 150" aria-hidden="true">${g}</svg>`}
+const Q={B:null,open:false,e:[],sip:0,code:''};
+function drawGift(){const b=Q.B,t=$('tin');t.innerHTML=tinSvg(b.b,b.c.length)+b.c.map((c,i)=>{const[x,y,w]=POS[b.c.length][i];return`<button type="button" class="ck" data-a="g-bite" data-v="${i}" aria-label="Cắn bánh ${esc(cname(c))}" style="left:${x/4}%;top:${y/4}%;width:${w/4}%"></button>`}).join('')+`<button type="button" class="lid" data-a="g-lid" aria-label="Mở nắp hộp">${lidSvg(b.b,b.to||'bạn')}</button>`;
+ t.querySelectorAll('.ck').forEach((el,i)=>{const c=b.c[i],n=b.c.length>2?380:b.c.length>1?440:640,base=compose(c,n),cv=canvas(n),D=sdf(c.s,64),pt=[];for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(D[y*64+x]>0)pt.push([(x+.5)/.64,(y+.5)/.64]);Q.e[i]={base,cv,c:cv.getContext('2d'),bt:[],pt,n0:pt.length,rot:b.c.length>1?[-8,7,12,-6][i]:0};cv.style.transform=`rotate(${Q.e[i].rot}deg)`;Q.e[i].c.drawImage(base,0,0);el.append(cv)});
+ $('mug').innerHTML=b.k?mugSvg(b.k,Q.sip):'';$('mug').style.visibility=b.k?'':'hidden';$('mug').disabled=!b.k;
+ $('tcName').textContent='cho '+(b.to||'bạn');document.documentElement.style.setProperty('--cv',BX[b.b].cv);giftText()}
+function giftText(){const b=Q.B,to=b.to||'bạn',n=b.c.length,left=Q.e.filter(e=>e.pt.length>e.n0*.13).length,L=[];$('tin').classList.toggle('open',Q.open);
+ document.querySelectorAll('.ck').forEach(x=>x.tabIndex=Q.open?0:-1);
+ $('gcap').textContent=!Q.open?`${b.fr||'Ai đó'} gửi cho ${to} một hộp bánh quy. Chạm vào nắp để mở.`:left?(n>1?`${n} chiếc, chiếc nào cũng phết kem bằng tay. Chạm vào bánh để cắn.`:'Phết kem bằng tay cho bạn đó. Chạm vào bánh để cắn.'):'Hộp trống rồi, chỉ còn vụn bánh.';
+ if(!Q.open)L.push(['g-lid','mở nắp hộp']);L.push(['g-card','đọc thiệp']);if(Q.open){if(left)L.push(['g-bite','cắn giúp tôi một miếng']);else L.push(['g-refill','lấy hộp mới']);if(b.k&&Q.sip<3)L.push(['g-sip','uống một ngụm'])}L.push(['g-recipe','xem công thức']);if(Q.open)L.push(['g-lid','đậy nắp lại']);
+ $('glinks').innerHTML=L.map(([a,t])=>`<button type="button" data-a="${a}">${t}</button>`).join('')}
+function bitePath(c,b,u,g){c.beginPath();const ci=(x,y,r)=>{c.moveTo((x+r)*u,y*u);c.arc(x*u,y*u,r*u,0,TAU)};ci(b.x,b.y,18.500+g);for(let i=-2;i<=2;i++){const a=b.a+i*.62;ci(b.x+17*Math.cos(a),b.y+17*Math.sin(a),7.800+g)}}
+const YUM=['Rộp!','Giòn tan.','Thêm miếng nữa.','Ngon quá trời.','Kem dính mép rồi kìa.'];
+function bite(i,dx,dy){const e=Q.e[i],c=e.c,n=e.cv.width,u=n/100;if(e.pt.length<=e.n0*.13)return;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;let F0=null,m=-1e9;for(const p of e.pt){const x=p[0]-50,y=p[1]-50,v=x*dx+y*dy-.9*Math.abs(x*dy-y*dx);if(v>m){m=v;F0=p}}
+ const b={x:F0[0]+dx*3,y:F0[1]+dy*3,a:Math.atan2(-dy,-dx)};e.bt.push(b);e.pt=e.pt.filter(p=>Math.hypot(p[0]-b.x,p[1]-b.y)>22.500);
+ const din=hex(DO[Q.B.c[i].d].i);c.save();c.globalCompositeOperation='source-atop';c.fillStyle=css(din.map(v=>v*.72));bitePath(c,b,u,3);c.fill();c.fillStyle=css(din);bitePath(c,b,u,2);c.fill();c.globalCompositeOperation='destination-out';bitePath(c,b,u,0);c.fill();c.restore();
+ const r=Math.random,done=e.pt.length<=e.n0*.13;if(done)c.clearRect(0,0,n,n);for(let k=0;k<(done?26:6);k++){const a=r()*TAU,d=(done?34:12)*r();c.fillStyle=css(din.map(v=>v*(.7+r()*.3)));disc(c,((done?50:b.x)+Math.cos(a)*d)*u,((done?50:b.y)+Math.sin(a)*d)*u,(.4+r()*.9)*u)}
+ SND.bite();const el=document.querySelectorAll('.ck')[i];el.classList.remove('nom');el.offsetWidth;el.classList.add('nom');toast(done?'Hết chiếc này rồi.':YUM[(e.bt.length-1)%YUM.length]);giftText()}
+function showGift(b,code){Object.assign(Q,{B:b,open:false,e:[],sip:0,code});$('maker').hidden=true;$('gift').hidden=false;document.title=`${b.fr||'Ai đó'} gửi bạn một hộp bánh quy`;
+ let made=justMade===code;try{made=made||sessionStorage.getItem('banhquy-made')===code}catch(e){}$('made').hidden=!made;
+ $('madeTxt').textContent=framed?'Để gửi: bấm Chia sẻ rồi Copy link của trang này, đường link đã kèm sẵn hộp bánh. Nhớ cho người nhận quyền xem trang.':'Chép đường link của trang này và gửi cho người nhận.';$('copyLink').textContent=framed?'Chép mã bánh':'Chép link';drawGift();scrollTo(0,0)}
+function showMaker(){$('gift').hidden=true;$('maker').hidden=false;document.title='Bánh quy tặng bạn';all()}
+let framed=true;try{framed=window.top!==window.self}catch(e){}
+function route(){$('toast').classList.remove('on');for(const d of document.querySelectorAll('dialog[open]'))d.close();ui.busy=false;const h=location.hash.slice(1);if(h.startsWith('quy-')){const g=unpack(h.slice(4));if(g){showGift(g,h);return}showMaker();toast('Đường link bị thiếu một đoạn nên không mở được hộp bánh. Xin người gửi chép lại link nhé.');return}showMaker()}
+async function copy(text,btn,ok){try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent=ok;setTimeout(()=>btn.textContent=o,1600)}catch(e){toast('Trình duyệt chặn việc chép. Hãy bôi đen và chép thủ công.')}}
+function setBook(o){$('bkw').classList.toggle('open',o);$('cIn').setAttribute('aria-hidden',String(!o));$('cardBtn').textContent=o?'gấp thiệp lại':'mở thiệp';$('cCov').setAttribute('aria-label',o?'Gấp thiệp lại':'Mở thiệp')}
+function openCard(){const b=Q.B,to=b.to||'bạn';$('cTo').textContent=(b.to||'Bạn')+',';$('cNote').textContent=b.no||'Chúc bạn một ngày giòn tan.';$('cFrom').textContent='— '+(b.fr||'một người bạn');$('cCover').textContent='cho '+to;const c=$('cMini').getContext('2d');c.clearRect(0,0,300,300);c.drawImage(compose(b.c[0],300),0,0);$('cLeft').textContent=(b.fr?b.fr+' phết':'phết')+' riêng cho '+to;setBook(false);$('bkw').style.animation='none';$('bkw').offsetWidth;$('bkw').style.animation='';$('cardD').showModal()}
+
+/* ================= CÔNG THỨC ================= */
+function recipeData(b){const u=a=>[...new Set(a)],ds=u(b.c.map(c=>c.d)),ops=b.c.flatMap(c=>c.o),is=u(ops.filter(o=>o.k===0).map(o=>o.i)),cols=u(ops.filter(o=>o.k===1||o.k===0&&!IC[o.i].c).map(o=>o.c)).filter(c=>c),pipe=ops.some(o=>o.k===1),gs=u(ops.filter(o=>o.k===2).map(o=>o.t)),ts=u(ops.filter(o=>o.k===3).map(o=>o.t)),secs=[];
+ for(const d of ds){const x=DO[d];secs.push({h:`Bánh quy ${lc(x.n)}`,meta:`1 mẻ được ${x.r.y}. Nướng ${x.r.bake}.`,ing:x.r.ing,st:x.r.st||CREAM(x.r)})}
+ for(const i of is)secs.push(IC[i].r);
+ if(pipe&&!is.some(i=>i<2))secs.push({...IC[0].r,h:'Kem bơ để bắt nét',meta:'Dùng cho túi bắt kem.'});
+ if(cols.length)secs.push({h:'Pha màu kem',meta:'',ing:cols.map(c=>c===10?'Nâu cacao: 1–2 thìa canh bột cacao, rây mịn':`${CO[c].n}: màu thực phẩm dạng gel`),st:['Chia kem ra từng bát nhỏ, dùng đầu tăm chấm từng chút màu gel rồi trộn đều.','Màu sẽ đậm thêm sau khoảng 30 phút, nên pha nhạt hơn ý muốn một chút.']});
+ if(gs.length||ts.length)secs.push({h:'Topping',meta:'',ing:[...gs.map(t=>GN[t].ing),...ts.map(t=>uc(TP[t].ing))],st:[]});
+ const asm=['Chờ bánh nguội hẳn. Bánh còn ấm sẽ làm kem chảy.'];
+ if(is.length)asm.push('Múc khoảng 1 thìa cà phê đầy kem vào giữa bánh. Đặt dao phết hơi nghiêng, gạt từ giữa ra gần mép, chừa khoảng 3 mm để kem không tràn.','Muốn có vân dao: gạt nhát cuối nhẹ tay theo một chiều rồi nhấc dao lên.');
+ if(gs.length)asm.push('Rắc cốm ngay khi kem còn ướt để cốm bám. Đặt bánh trên khay có viền để gom lại phần rơi ra.');
+ if(pipe)asm.push('Cho kem vào túi, cắt đầu nhỏ khoảng 2 mm. Giữ túi thẳng, bóp đều tay và nhấc nhẹ khi hết nét.');
+ b.c.forEach((c,i)=>asm.push(`${b.c.length>1?`Chiếc ${i+1}: `:'Chiếc này: '}${desc(c)}.`));
+ const cold=is.includes(2)||ts.some(t=>['dau','vq'].includes(TP[t].id));asm.push(cold?'Có kem phô mai hoặc trái cây tươi nên giữ trong ngăn mát và ăn trong 1–2 ngày.':'Để kem se mặt rồi xếp vào hộp kín, lót giấy nến giữa các lớp. Ngon nhất trong 3–5 ngày.');
+ return{title:b.to?`Bánh quy cho ${b.to}`:'Công thức hộp bánh này',meta:['Dụng cụ: khuôn cắt '+u(b.c.map(c=>lc(SH[c.s].n))).join(', ')+', cây cán bột, giấy nến, dao phết nhỏ'+(pipe?', túi bắt kem':'')+'.'],secs,asm}}
+let curRec=null;
+function openRecipe(b){curRec=recipeData(b);$('rT').textContent=curRec.title;
+ $('rBody').innerHTML=`<div class="rhead">${b.c.map(c=>`<figure><canvas width="208" height="208"></canvas>${esc(cname(c))}</figure>`).join('')}</div>${curRec.meta.map(m=>`<p class="rmeta">${esc(m)}</p>`).join('')}`+curRec.secs.map(x=>`<section class="rsec"><h3>${esc(x.h)}</h3>${x.meta?`<p class="rm">${esc(x.meta)}</p>`:''}<div class="cols"${x.st.length?'':' style="grid-template-columns:1fr"'}><ul class="ing">${x.ing.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${x.st.length?`<ol class="stp">${x.st.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`:''}</div></section>`).join('')+`<section class="rsec"><h3>Phết kem và trang trí</h3><ol class="stp" style="margin-top:10px">${curRec.asm.map(i=>`<li>${esc(i)}</li>`).join('')}</ol></section><p class="fine">Mỗi lò một khác: canh mẻ đầu, mép bánh vừa se là lấy ra, bánh sẽ cứng thêm khi nguội.</p>`;
+ document.querySelectorAll('#rBody canvas').forEach((el,i)=>el.getContext('2d').drawImage(compose(b.c[i],208),0,0));$('recD').showModal();$('recD').scrollTop=0}
+const recipeText=r=>`${r.title}\n${r.meta.join('\n')}\n`+r.secs.map(x=>`\n${x.h}\n${x.meta?x.meta+'\n':''}${x.ing.map(i=>'- '+i).join('\n')}\n${x.st.map((i,k)=>`${k+1}. ${i}\n`).join('')}`).join('')+`\nPhết kem và trang trí\n${r.asm.map((i,k)=>`${k+1}. ${i}`).join('\n')}\n`;
+
+/* ================= ĐIỀU KHIỂN ================= */
+const fresh=()=>({c:[{d:0,s:1,o:rows(1,0,1).slice(0,2)}],k:1,b:0,to:'',fr:'',no:''});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;if(ui.busy&&!a.startsWith('g-')&&a!=='sound')return;
+ switch(a){
+ case'preset':{snap();B.c[cur]=PRE[+v].f();ui.tool=null;SND.add();rebuild();thumb(cur);paintTool();sync();toast(`Mẫu “${PRE[+v].nm}” đã lên khay.`);break}
+ case'dough':snap();ck().d=+v;SND.pick();rebuild();after();break;
+ case'shape':snap();ck().s=+v;SND.pick();{const D=sdf(+v,G);ck().o=ck().o.filter(o=>o.k!==3||D[o.y*G+o.x]>-4)}rebuild();after();break;
+ case'tool':ui.tool=v;SND.pick();paintTool();break;
+ case'icing':ui.ic=+v;ui.tool='knife';SND.pick();paintTool();break;
+ case'color':ui.co=+v;if(ui.tool!=='pipe'){ui.tool='knife';if(IC[ui.ic].c)ui.ic=0}SND.pick();smearIcons();paintTool();break;
+ case'grain':ui.gn=+v;ui.tool='shake';SND.shake();paintTool();break;
+ case'down':ui.tool=null;paintTool();break;
+ case'auto':autoSpread();break;
+ case'autoshake':autoShake();break;
+ case'top':addTop(+v);break;
+ case'less':lessTop(+v);break;
+ case'wipe':if(!ck().o.some(o=>o.k<3))break;snap();ck().o=ck().o.filter(o=>o.k===3);SND.shake();rebuild();after();break;
+ case'undo':{const h=hist.pop();if(!h)break;const n=B.c.length;B.c=h.c;cur=h.cur;rebuild();paintTray();sync();break}
+ case'pick':if(+v===cur)break;flush();cur=+v;rebuild();document.querySelectorAll('.th[data-a=pick]').forEach((x,i)=>x.setAttribute('aria-current',String(i===cur)));SND.pick();sync();break;
+ case'more':if(B.c.length>=4)break;snap();B.c.push({d:ck().d,s:(ck().s+1)%SH.length,o:[]});cur=B.c.length-1;ui.tool='knife';SND.add();all();toast('Thêm một chiếc nữa. Đổi khuôn và bột ở mục 1.');break;
+ case'drop':if(B.c.length<2)break;snap();B.c.splice(cur,1);cur=Math.min(cur,B.c.length-1);all();toast('Đã bỏ một chiếc. Bấm hoàn tác nếu lỡ tay.');break;
+ case'reset':snap();B.c=[{d:0,s:0,o:[]}];cur=0;ui.tool='knife';all();toast('Hộp mới. Bấm hoàn tác nếu muốn lấy lại bánh cũ.');break;
+ case'box':B.b=+v;sync();break;
+ case'drink':B.k=+v;sync();break;
+ case'recipe':openRecipe(B);break;
+ case'make':{const code='quy-'+pack(B);justMade=code;try{sessionStorage.setItem('banhquy-made',code)}catch(e){}if(location.hash.slice(1)===code)route();else location.hash=code;break}
+ case'sound':sound=!sound;if(!sound&&hiss)hiss.gain.value=0;try{localStorage.setItem('banhquy-sound',sound?'1':'0')}catch(e){}paintSound();break;
+ case'g-lid':Q.open=!Q.open;SND.lid();giftText();break;
+ case'g-bite':if(!Q.open)break;if(v!=null){const r=b.getBoundingClientRect(),k=Q.e[+v].rot*Math.PI/180;let x=e.clientX?e.clientX-r.left-r.width/2:1,y=e.clientX?e.clientY-r.top-r.height/2:-1;bite(+v,x*Math.cos(k)+y*Math.sin(k),y*Math.cos(k)-x*Math.sin(k))}else{const i=Q.e.findIndex(e=>e.pt.length>e.n0*.13);if(i>=0){const t=-.8+Q.e[i].bt.length*.75;bite(i,Math.cos(t),Math.sin(t))}}break;
+ case'g-refill':Q.sip=0;Q.open=true;drawGift();SND.lid();break;
+ case'g-sip':if(Q.sip>=3){toast('Cạn ly rồi.');break}Q.sip++;SND.sip();$('mug').innerHTML=mugSvg(Q.B.k,Q.sip);toast([`Một ngụm ${lc(DR[Q.B.k].n)}.`,'Thêm ngụm nữa.','Cạn ly rồi.'][Q.sip-1]);giftText();break;
+ case'g-card':openCard();break;
+ case'g-recipe':openRecipe(Q.B);break;
+ case'open-card':{const o=!$('bkw').classList.contains('open');setBook(o);noise(.45,3400,1300,.1);break}
+ case'close-card':$('cardD').close();break;
+ case'close-rec':$('recD').close();break;
+ case'copy-rec':if(curRec)copy(recipeText(curRec),b,'Đã chép');break;
+ case'again':location.hash=HOME;break;
+ case'edit':B=Q.B;cur=0;hist=[];ui.tool=null;fillInputs();location.hash=HOME;break;
+ case'copylink':copy(framed?'#'+Q.code:location.href,b,'Đã chép');break;
+ case'close-made':$('made').hidden=true;break;
+ }});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&!$('maker').hidden&&!live&&!ui.busy){e.preventDefault();$('undoB').click()}});
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
+const inp=(id,k,max)=>$(id).addEventListener('input',e=>{B[k]=e.target.value.slice(0,max);if(id==='noteT')$('noteC').textContent=`${B.no.length}/120`;$('sum5').textContent=B.to?'cho '+B.to:'';save()});
+inp('toName','to',30);inp('fromName','fr',30);inp('noteT','no',120);
+addEventListener('hashchange',route);
+addEventListener('resize',()=>{if(ui.tool&&!live)placeTool(0,0,true)});
+
+function start(d){d=d||{};let s=d.code?unpack(d.code):null;if(!s)try{s=unpack(localStorage.getItem(DK))}catch(e){}
+ B=s||fresh();cur=cl(d.cur|0,0,B.c.length-1);for(const id of['cA','cB','cF'])$(id).width=$(id).height=N;
+ buildStatic();smearIcons();fillInputs();route();
+ window.claude?.hot?.snapshot?.(()=>({code:pack(B),cur}))}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
